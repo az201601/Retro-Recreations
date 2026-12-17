@@ -19,7 +19,7 @@ Working defaults:
   - Audio: 44100 Hz, 16-bit signed PCM mono, FCEUX --soundq 2
 
 Usage:
-  python3 tools/extract_assets.py [--skip-audio] [--skip-map] [--work-dir /tmp/g_re/build]
+  python3 tools/extract_assets.py [--audio-only] [--skip-audio] [--skip-map] [--work-dir /tmp/g_re/build]
 """
 
 import argparse
@@ -67,13 +67,13 @@ AUDIO_SPECS = [
     ("bgm_game_start",     0x90, "bgm_oneshot", False, "Game start jingle (3ch: $10-$12, PRG $813B)"),
     ("bgm_stage_intro",    0x93, "bgm_loop",    True,  "Challenger 1985 — intro screens $00-$03 & post-boss $0D1F-$0DFF (3ch: $13-$15)"),
     ("bgm_stage1",         0x96, "bgm_loop",    True,  "Beginning of the History — Stage 1 screens $04-$0B (3ch: $16-$18)"),
-    ("bgm_boss",           0xA5, "bgm_loop",    True,  "Aircraft Carrier — volcano $0C & Big Core $0D (3ch: $25-$27)"),
+    ("bgm_boss",           0xA5, "bgm_loop",    True,  "Aircraft Carrier — volcano $0C & Big Core $0D (3ch: $25-$27; 78f intro + 384f loop = 462f at PRG $FD6B-$FDE7)"),
     ("bgm_game_over",      0xAF, "bgm_oneshot", False, "Game Over jingle (3ch: $2F-$31, PRG $981E)"),
     ("sfx_shot",           0x01, "sfx",         False, "Normal / Double shot fire (PRG $A0E6)"),
     ("sfx_laser",          0x02, "sfx",         False, "Laser beam fire (PRG $A0E7)"),
     ("sfx_metal_hit",      0x05, "sfx",         False, "Shot hits armored hull / invulnerable Big Core (PRG $C06B)"),
-    ("sfx_enemy_explode",  0x06, "sfx",         False, "Standard enemy explosion (Fan/Garun/Rugal/Jumper/Turret/Rush, PRG $BE6E)"),
-    ("sfx_ducker_explode", 0x08, "sfx",         False, "Ducker & Big Core barrier explosion (PRG $BE6E / $B94A)"),
+    ("sfx_enemy_explode",  0x06, "sfx",         False, "Standard enemy explosion (Fan/Garun/Rugal/Jumper/Rush, PRG $BE6E)"),
+    ("sfx_ducker_explode", 0x08, "sfx",         False, "Ducker, Turret (Dee-01), & Big Core barrier explosion (PRG $BE6E / $B94A)"),
     ("sfx_rock_explode",   0x09, "sfx",         False, "Volcano rock explosion (PRG $BE6E / $BFB4)"),
     ("sfx_hatch_explode",  0x0A, "sfx",         False, "Hatch destroyed explosion (PRG $AF80)"),
     ("sfx_capsule_blue",   0x0B, "sfx",         False, "Blue capsule screen-clear pickup (PRG $C18F)"),
@@ -738,9 +738,10 @@ def refine_loop_offset(samples, s_approx, e_approx, win=1024, search=48):
 def extract_audio(work_dir: Path, out_dir: Path):
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # Known exact frame budgets (extra margin for loop cross-correlation & APU tail)
+    # Known exact frame budgets (intro+loop BGMs include +60f ~1.0s loop-2 overhang + margin)
+    LOOP_OVERHANG_FRAMES = 60
     budgets = {
-        0x90: 90, 0x93: 1860, 0x96: 1740, 0xA5: 530, 0xAF: 320,
+        0x90: 90, 0x93: 1940, 0x96: 1820, 0xA5: 610, 0xAF: 320,
         0x01: 45, 0x02: 50, 0x05: 35, 0x06: 45, 0x08: 50, 0x09: 45,
         0x0A: 45, 0x0B: 90, 0x0D: 65, 0x0E: 80, 0x0F: 210, 0x36: 110,
         0x3B: 65, 0xAC: 110, 0xF7: 160,
@@ -785,37 +786,50 @@ def extract_audio(work_dir: Path, out_dir: Path):
                 lead_onset = max(scan_start, i - 16)
                 break
 
+        sf = info.get("sound_start")
+        assert sf is not None, f"Missing sound_start for ${sid:02X}: {stdout}"
+
         loop_meta = {}
         if is_loop and info.get("loop_s") is not None and info.get("loop_e") is not None:
-            # Frame 0 in extract_audio.lua follows 6 lead-in frames; note $EC1E triggers after $ED02 on frame 6,
-            # so actual first note sounds at frame 7. Anchor directly to lead_onset + (loop_s - start) * SPF.
-            sf = info.get("start") or 0
+            # Anchor directly to sound_start (first frame where $ED02 ticks the active track),
+            # NOT start (the silent frame where $EC1E only initializes RAM after $ED02).
             ls_f = info["loop_s"]
             le_f = info["loop_e"]
-            s_approx = lead_onset + int(round((ls_f - sf) * SPF))
-            e_approx = lead_onset + int(round((le_f - sf) * SPF))
-            e_ref, corr = refine_loop_offset(samples, s_approx, e_approx, win=1024, search=16)
-            # Keep exact NTSC driver cycle length when triangle/pulse/noise free-running phase differs
-            if corr < 0.70:
-                e_ref = e_approx
-            trimmed = array.array("h", samples[lead_onset:e_ref])
-            ls_rel = s_approx - lead_onset
-            # Short 32-sample (~0.7 ms) boundary de-click crossfade if free-running wave phase differs
-            if len(trimmed) > 64 and ls_rel >= 32 and abs(trimmed[-1] - trimmed[ls_rel]) > 128:
-                for k in range(32):
-                    t = k / 32.0
-                    a = trimmed[len(trimmed) - 32 + k]
-                    b = trimmed[ls_rel - 32 + k]
-                    trimmed[len(trimmed) - 32 + k] = int(round(a * (1.0 - t) + b * t))
-            ls_rel = s_approx - lead_onset
-            le_rel = len(trimmed)
+            ls_frames = ls_f - sf
+            le_frames = le_f - sf
+            loop_frames = le_f - ls_f
+            # Keep exact integer NES-frame NTSC cycle length (do not shift via waveform correlation,
+            # since free-running pulse/triangle phases differ and shifting drifts the beat over loops).
+            ls_rel = int(round(ls_frames * SPF))
+            le_rel = ls_rel + int(round(loop_frames * SPF))
+            s_abs = lead_onset + ls_rel
+            e_abs = lead_onset + le_rel
+            _, corr = refine_loop_offset(samples, s_abs, e_abs, win=1024, search=0)
+
+            native_loop = (ls_frames == 0)
+            overhang_frames = 0 if native_loop else LOOP_OVERHANG_FRAMES
+            overhang_samples = 0 if native_loop else int(round(overhang_frames * SPF))
+            end_abs = e_abs + overhang_samples
+            assert end_abs <= n, f"Raw WAV too short for ${sid:02X}: need {end_abs}, got {n}"
+
+            trimmed = array.array("h", samples[lead_onset:end_abs])
+            # Gentle 32-sample fade-out at EOF only (for intro+loop BGMs this is ~1.0s past loop_end,
+            # never reached during GMS 1.4 seeking; for native-loop $0F it sits inside trailing silence).
+            for k in range(min(32, len(trimmed))):
+                idx = len(trimmed) - 1 - k
+                trimmed[idx] = int(round(trimmed[idx] * (k / 32.0)))
+
             loop_meta = {
                 "loops": True,
-                "loop_start_frame_nes": ls_f - sf,
-                "loop_end_frame_nes": le_f - sf,
-                "loop_length_frames_nes": le_f - ls_f,
+                "native_loop": native_loop,
+                "sound_start_frame_nes": sf,
+                "loop_start_frame_nes": ls_frames,
+                "loop_end_frame_nes": le_frames,
+                "loop_length_frames_nes": loop_frames,
+                "overhang_frames_nes": overhang_frames,
                 "loop_start_sample": ls_rel,
                 "loop_end_sample": le_rel,
+                "overhang_samples": overhang_samples,
                 "loop_start_s": round(ls_rel / SAMPLE_RATE, 6),
                 "loop_end_s": round(le_rel / SAMPLE_RATE, 6),
                 "loop_seam_correlation": round(corr, 4),
@@ -832,7 +846,11 @@ def extract_audio(work_dir: Path, out_dir: Path):
             for k in range(min(32, len(trimmed))):
                 idx = len(trimmed) - 1 - k
                 trimmed[idx] = int(round(trimmed[idx] * (k / 32.0)))
-            loop_meta = {"loops": False, "nes_stop_frame": info.get("stop")}
+            loop_meta = {
+                "loops": False,
+                "nes_stop_frame": info.get("stop"),
+                "sound_frames_nes": (info["stop"] - sf) if info.get("stop") is not None else None,
+            }
 
         out_wav = out_dir / f"{stem}.wav"
         write_wav_i16(out_wav, trimmed)
@@ -861,6 +879,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-map", action="store_true")
     ap.add_argument("--skip-audio", action="store_true")
+    ap.add_argument("--audio-only", action="store_true")
     ap.add_argument("--work-dir", default="/tmp/g_re/build")
     args = ap.parse_args()
 
@@ -874,6 +893,12 @@ def main():
     assert len(rom) == 65552 and rom[:4] == b"NES\x1a", "Unexpected iNES header"
     prg = rom[16:16 + 32768]
     chr_rom = rom[16 + 32768:16 + 65536]
+
+    if args.audio_only:
+        print("[1/1] Extracting 20 isolated Stage 1 & Core WAVs via headless FCEUX...")
+        extract_audio(work_dir, REPO / "assets" / "audio")
+        print("DONE.")
+        return
 
     if not args.skip_map:
         print("[1/5] Dumping Stage 1 map & reference screenshots via headless FCEUX...")

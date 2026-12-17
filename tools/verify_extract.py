@@ -145,6 +145,7 @@ def main():
 
     # 5. Verify all 20 WAVs
     a_man = json.loads((REPO / "assets/audio/audio_manifest.json").read_text())
+    spf = 44100.0 / (1789772.7272727273 / 29780.5)
     total_audio_bytes = 0
     for t in a_man["tracks"]:
         wp = REPO / t["file"]
@@ -159,8 +160,21 @@ def main():
                 errors.append(f"Bad wav frame count: {t['file']}")
         if t["peak_i16"] < 100 or t["rms_i16"] < 100:
             errors.append(f"Silent wav: {t['file']}")
-        if t.get("loops") and not (0 <= t["loop_start_sample"] < t["loop_end_sample"] <= t["samples"]):
-            errors.append(f"Bad loop points: {t['file']}")
+        if t["peak_i16"] >= 32767:
+            errors.append(f"Clipped wav: {t['file']} (peak={t['peak_i16']})")
+        if t.get("loops"):
+            ls, le = t["loop_start_sample"], t["loop_end_sample"]
+            ov = t.get("overhang_samples", 0)
+            if not (0 <= ls < le and le + ov == t["samples"]):
+                errors.append(f"Bad loop points/overhang: {t['file']}")
+            exp_len = int(round(t["loop_length_frames_nes"] * spf))
+            if abs((le - ls) - exp_len) > 1:
+                errors.append(f"Loop length drift in {t['file']}: {le - ls} != {exp_len}")
+            if t.get("native_loop"):
+                if ls != 0 or ov != 0:
+                    errors.append(f"Native loop must start at 0 with no overhang: {t['file']}")
+            elif ov < int(round(30 * spf)):
+                errors.append(f"Intro+loop BGM missing safety overhang: {t['file']} ({ov} smp)")
     print(f"[OK] Verified {len(a_man['tracks'])} WAVs ({total_audio_bytes / (1024*1024):.2f} MB total)")
 
     # 6. Verify tilesets
