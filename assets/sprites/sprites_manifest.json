@@ -1,0 +1,1693 @@
+{
+  "coordinate_note": "Each sprite's (xorig, yorig) matches the exact NES entity origin ($0360, $0320). Draw at (floor(x), floor(y) + 1) to reproduce the NES PPU hardware OAM Y+1 scanline delay. All collision in the accompanying GML code uses the exact ROM byte-box formulas, not GMS sprite masks.",
+  "sprites": [
+    {
+      "gms_name": "spr_vic_viper",
+      "file": "assets/sprites/player/spr_vic_viper_strip3.png",
+      "frames": 3,
+      "frame_width": 26,
+      "frame_height": 13,
+      "strip_width": 78,
+      "strip_height": 13,
+      "xorig": 10,
+      "yorig": 0,
+      "nes_bbox_rel": [
+        -10,
+        0,
+        15,
+        12
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": true,
+      "rom_metasprites": [
+        {
+          "id": "$01",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$02",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$03",
+          "attr_or": "$00"
+        }
+      ],
+      "notes": "Vic Viper: 0=neutral, 1=down, 2=up (8f bank timer)"
+    },
+    {
+      "gms_name": "spr_option",
+      "file": "assets/sprites/player/spr_option_strip2.png",
+      "frames": 2,
+      "frame_width": 16,
+      "frame_height": 10,
+      "strip_width": 32,
+      "strip_height": 10,
+      "xorig": 8,
+      "yorig": -3,
+      "nes_bbox_rel": [
+        -8,
+        3,
+        7,
+        12
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": false,
+      "rom_metasprites": [
+        {
+          "id": "$04",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$05",
+          "attr_or": "$00"
+        }
+      ],
+      "notes": "Option orb: alternates every 8f"
+    },
+    {
+      "gms_name": "spr_shield_blue",
+      "file": "assets/sprites/player/spr_shield_blue_strip4.png",
+      "frames": 4,
+      "frame_width": 8,
+      "frame_height": 16,
+      "strip_width": 32,
+      "strip_height": 16,
+      "xorig": -15,
+      "yorig": 1,
+      "nes_bbox_rel": [
+        15,
+        -1,
+        22,
+        14
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": true,
+      "rom_metasprites": [
+        {
+          "id": "$5A",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$5B",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$5C",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$5D",
+          "attr_or": "$00"
+        }
+      ],
+      "notes": "Shield HP 2..5 (4f/frame)"
+    },
+    {
+      "gms_name": "spr_shield_red",
+      "file": "assets/sprites/player/spr_shield_red_strip4.png",
+      "frames": 4,
+      "frame_width": 8,
+      "frame_height": 16,
+      "strip_width": 32,
+      "strip_height": 16,
+      "xorig": -15,
+      "yorig": 1,
+      "nes_bbox_rel": [
+        15,
+        -1,
+        22,
+        14
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": true,
+      "rom_metasprites": [
+        {
+          "id": "$5A",
+          "attr_or": "$03"
+        },
+        {
+          "id": "$5B",
+          "attr_or": "$03"
+        },
+        {
+          "id": "$5C",
+          "attr_or": "$03"
+        },
+        {
+          "id": "$5D",
+          "attr_or": "$03"
+        }
+      ],
+      "notes": "Shield HP 1 warning (4f/frame)"
+    },
+    {
+      "gms_name": "spr_player_death",
+      "file": "assets/sprites/player/spr_player_death_strip4.png",
+      "frames": 4,
+      "frame_width": 28,
+      "frame_height": 15,
+      "strip_width": 112,
+      "strip_height": 15,
+      "xorig": 6,
+      "yorig": 0,
+      "nes_bbox_rel": [
+        -6,
+        0,
+        21,
+        14
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": false,
+      "rom_metasprites": [
+        {
+          "id": "$2D",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$2E",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$2F",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$30",
+          "attr_or": "$00"
+        }
+      ],
+      "notes": "Vic Viper death ($C0FA: 0,1,2,3,3 at 10f/step)"
+    },
+    {
+      "gms_name": "spr_shot",
+      "file": "assets/sprites/player/spr_shot.png",
+      "frames": 1,
+      "frame_width": 8,
+      "frame_height": 3,
+      "strip_width": 8,
+      "strip_height": 3,
+      "xorig": 0,
+      "yorig": -7,
+      "nes_bbox_rel": [
+        0,
+        7,
+        7,
+        9
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": true,
+      "rom_metasprites": [
+        {
+          "id": "$06",
+          "attr_or": "$00"
+        }
+      ],
+      "notes": "Normal / Double straight shot"
+    },
+    {
+      "gms_name": "spr_double",
+      "file": "assets/sprites/player/spr_double.png",
+      "frames": 1,
+      "frame_width": 7,
+      "frame_height": 7,
+      "strip_width": 7,
+      "strip_height": 7,
+      "xorig": -9,
+      "yorig": 0,
+      "nes_bbox_rel": [
+        9,
+        0,
+        15,
+        6
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": true,
+      "rom_metasprites": [
+        {
+          "id": "$24",
+          "attr_or": "$00"
+        }
+      ],
+      "notes": "Double diagonal-up shot"
+    },
+    {
+      "gms_name": "spr_laser",
+      "file": "assets/sprites/player/spr_laser.png",
+      "frames": 1,
+      "frame_width": 16,
+      "frame_height": 2,
+      "strip_width": 16,
+      "strip_height": 2,
+      "xorig": 0,
+      "yorig": -7,
+      "nes_bbox_rel": [
+        0,
+        7,
+        15,
+        8
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": true,
+      "rom_metasprites": [
+        {
+          "id": "$07",
+          "attr_or": "$00"
+        }
+      ],
+      "notes": "Laser beam (16px sprite, 48px ROM hitbox width)"
+    },
+    {
+      "gms_name": "spr_missile_fall",
+      "file": "assets/sprites/player/spr_missile_fall.png",
+      "frames": 1,
+      "frame_width": 7,
+      "frame_height": 8,
+      "strip_width": 7,
+      "strip_height": 8,
+      "xorig": -1,
+      "yorig": 0,
+      "nes_bbox_rel": [
+        1,
+        0,
+        7,
+        7
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": true,
+      "rom_metasprites": [
+        {
+          "id": "$0A",
+          "attr_or": "$00"
+        }
+      ],
+      "notes": "Falling missile (vx=0.5, vy=2)"
+    },
+    {
+      "gms_name": "spr_missile_ground",
+      "file": "assets/sprites/player/spr_missile_ground.png",
+      "frames": 1,
+      "frame_width": 8,
+      "frame_height": 4,
+      "strip_width": 8,
+      "strip_height": 4,
+      "xorig": 0,
+      "yorig": -8,
+      "nes_bbox_rel": [
+        0,
+        8,
+        7,
+        11
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": true,
+      "rom_metasprites": [
+        {
+          "id": "$08",
+          "attr_or": "$00"
+        }
+      ],
+      "notes": "Ground-crawling missile (vx=2, vy=0)"
+    },
+    {
+      "gms_name": "spr_capsule_red",
+      "file": "assets/sprites/pickups/spr_capsule_red_strip3.png",
+      "frames": 3,
+      "frame_width": 16,
+      "frame_height": 14,
+      "strip_width": 48,
+      "strip_height": 14,
+      "xorig": 0,
+      "yorig": -1,
+      "nes_bbox_rel": [
+        0,
+        1,
+        15,
+        14
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": false,
+      "rom_metasprites": [
+        {
+          "id": "$10",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$11",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$12",
+          "attr_or": "$00"
+        }
+      ],
+      "notes": "Red power-up capsule (7f/frame)"
+    },
+    {
+      "gms_name": "spr_capsule_blue",
+      "file": "assets/sprites/pickups/spr_capsule_blue_strip3.png",
+      "frames": 3,
+      "frame_width": 16,
+      "frame_height": 14,
+      "strip_width": 48,
+      "strip_height": 14,
+      "xorig": 0,
+      "yorig": -1,
+      "nes_bbox_rel": [
+        0,
+        1,
+        15,
+        14
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": false,
+      "rom_metasprites": [
+        {
+          "id": "$13",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$14",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$15",
+          "attr_or": "$00"
+        }
+      ],
+      "notes": "Blue screen-clear capsule (1 in 16, 7f/frame)"
+    },
+    {
+      "gms_name": "spr_popup_5000",
+      "file": "assets/sprites/pickups/spr_popup_5000.png",
+      "frames": 1,
+      "frame_width": 15,
+      "frame_height": 6,
+      "strip_width": 15,
+      "strip_height": 6,
+      "xorig": -1,
+      "yorig": -5,
+      "nes_bbox_rel": [
+        1,
+        5,
+        15,
+        10
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": false,
+      "rom_metasprites": [
+        {
+          "id": "$A1",
+          "attr_or": "$00"
+        }
+      ],
+      "notes": "Hidden 5000 bonus popup"
+    },
+    {
+      "gms_name": "spr_popup_1up",
+      "file": "assets/sprites/pickups/spr_popup_1up.png",
+      "frames": 1,
+      "frame_width": 14,
+      "frame_height": 6,
+      "strip_width": 14,
+      "strip_height": 6,
+      "xorig": -1,
+      "yorig": -1,
+      "nes_bbox_rel": [
+        1,
+        1,
+        14,
+        6
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": false,
+      "rom_metasprites": [
+        {
+          "id": "$A3",
+          "attr_or": "$00"
+        }
+      ],
+      "notes": "Hidden 1UP bonus popup"
+    },
+    {
+      "gms_name": "spr_fan_blue",
+      "file": "assets/sprites/enemies/spr_fan_blue_strip4.png",
+      "frames": 4,
+      "frame_width": 14,
+      "frame_height": 14,
+      "strip_width": 56,
+      "strip_height": 14,
+      "xorig": -1,
+      "yorig": -1,
+      "nes_bbox_rel": [
+        1,
+        1,
+        14,
+        14
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": false,
+      "rom_metasprites": [
+        {
+          "id": "$0C",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$0D",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$0E",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$0F",
+          "attr_or": "$00"
+        }
+      ],
+      "notes": "Fan ($05) blue (7f/frame)"
+    },
+    {
+      "gms_name": "spr_fan_red",
+      "file": "assets/sprites/enemies/spr_fan_red_strip4.png",
+      "frames": 4,
+      "frame_width": 14,
+      "frame_height": 14,
+      "strip_width": 56,
+      "strip_height": 14,
+      "xorig": -1,
+      "yorig": -1,
+      "nes_bbox_rel": [
+        1,
+        1,
+        14,
+        14
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": false,
+      "rom_metasprites": [
+        {
+          "id": "$0C",
+          "attr_or": "$03"
+        },
+        {
+          "id": "$0D",
+          "attr_or": "$03"
+        },
+        {
+          "id": "$0E",
+          "attr_or": "$03"
+        },
+        {
+          "id": "$0F",
+          "attr_or": "$03"
+        }
+      ],
+      "notes": "Fan ($05) red (unused in Stage 1 waves, reserved)"
+    },
+    {
+      "gms_name": "spr_rugal_blue",
+      "file": "assets/sprites/enemies/spr_rugal_blue_strip3.png",
+      "frames": 3,
+      "frame_width": 14,
+      "frame_height": 16,
+      "strip_width": 42,
+      "strip_height": 16,
+      "xorig": 0,
+      "yorig": 0,
+      "nes_bbox_rel": [
+        0,
+        0,
+        13,
+        15
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": false,
+      "rom_metasprites": [
+        {
+          "id": "$38",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$39",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$3A",
+          "attr_or": "$00"
+        }
+      ],
+      "notes": "Rugal ($08) blue: 0=up, 1=down, 2=level"
+    },
+    {
+      "gms_name": "spr_rugal_red",
+      "file": "assets/sprites/enemies/spr_rugal_red_strip3.png",
+      "frames": 3,
+      "frame_width": 14,
+      "frame_height": 16,
+      "strip_width": 42,
+      "strip_height": 16,
+      "xorig": 0,
+      "yorig": 0,
+      "nes_bbox_rel": [
+        0,
+        0,
+        13,
+        15
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": false,
+      "rom_metasprites": [
+        {
+          "id": "$38",
+          "attr_or": "$03"
+        },
+        {
+          "id": "$39",
+          "attr_or": "$03"
+        },
+        {
+          "id": "$3A",
+          "attr_or": "$03"
+        }
+      ],
+      "notes": "Rugal ($08) red"
+    },
+    {
+      "gms_name": "spr_garun_blue",
+      "file": "assets/sprites/enemies/spr_garun_blue_strip4.png",
+      "frames": 4,
+      "frame_width": 16,
+      "frame_height": 16,
+      "strip_width": 64,
+      "strip_height": 16,
+      "xorig": 0,
+      "yorig": 0,
+      "nes_bbox_rel": [
+        0,
+        0,
+        15,
+        15
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": false,
+      "rom_metasprites": [
+        {
+          "id": "$20",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$21",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$22",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$23",
+          "attr_or": "$00"
+        }
+      ],
+      "notes": "Garun ($04) blue (7f/frame)"
+    },
+    {
+      "gms_name": "spr_garun_red",
+      "file": "assets/sprites/enemies/spr_garun_red_strip4.png",
+      "frames": 4,
+      "frame_width": 16,
+      "frame_height": 16,
+      "strip_width": 64,
+      "strip_height": 16,
+      "xorig": 0,
+      "yorig": 0,
+      "nes_bbox_rel": [
+        0,
+        0,
+        15,
+        15
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": false,
+      "rom_metasprites": [
+        {
+          "id": "$20",
+          "attr_or": "$03"
+        },
+        {
+          "id": "$21",
+          "attr_or": "$03"
+        },
+        {
+          "id": "$22",
+          "attr_or": "$03"
+        },
+        {
+          "id": "$23",
+          "attr_or": "$03"
+        }
+      ],
+      "notes": "Garun ($04) red (drops capsule)"
+    },
+    {
+      "gms_name": "spr_jumper_blue",
+      "file": "assets/sprites/enemies/spr_jumper_blue_strip4.png",
+      "frames": 4,
+      "frame_width": 16,
+      "frame_height": 16,
+      "strip_width": 64,
+      "strip_height": 16,
+      "xorig": 0,
+      "yorig": 0,
+      "nes_bbox_rel": [
+        0,
+        0,
+        15,
+        15
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": true,
+      "rom_metasprites": [
+        {
+          "id": "$16",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$17",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$18",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$19",
+          "attr_or": "$00"
+        }
+      ],
+      "notes": "Jumper/Hopper ($06) blue (7f/frame)"
+    },
+    {
+      "gms_name": "spr_jumper_red",
+      "file": "assets/sprites/enemies/spr_jumper_red_strip4.png",
+      "frames": 4,
+      "frame_width": 16,
+      "frame_height": 16,
+      "strip_width": 64,
+      "strip_height": 16,
+      "xorig": 0,
+      "yorig": 0,
+      "nes_bbox_rel": [
+        0,
+        0,
+        15,
+        15
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": true,
+      "rom_metasprites": [
+        {
+          "id": "$16",
+          "attr_or": "$03"
+        },
+        {
+          "id": "$17",
+          "attr_or": "$03"
+        },
+        {
+          "id": "$18",
+          "attr_or": "$03"
+        },
+        {
+          "id": "$19",
+          "attr_or": "$03"
+        }
+      ],
+      "notes": "Jumper/Hopper ($06) red (drops capsule)"
+    },
+    {
+      "gms_name": "spr_ducker_floor_blue",
+      "file": "assets/sprites/enemies/spr_ducker_floor_blue_strip6.png",
+      "frames": 6,
+      "frame_width": 16,
+      "frame_height": 16,
+      "strip_width": 96,
+      "strip_height": 16,
+      "xorig": 0,
+      "yorig": 0,
+      "nes_bbox_rel": [
+        0,
+        0,
+        15,
+        15
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": true,
+      "rom_metasprites": [
+        {
+          "id": "$1A",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$1B",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$1C",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$1D",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$1E",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$1F",
+          "attr_or": "$00"
+        }
+      ],
+      "notes": "Ducker floor ($07) blue: 0-1 walk L, 2 aim L, 3-4 walk R, 5 aim R"
+    },
+    {
+      "gms_name": "spr_ducker_floor_red",
+      "file": "assets/sprites/enemies/spr_ducker_floor_red_strip6.png",
+      "frames": 6,
+      "frame_width": 16,
+      "frame_height": 16,
+      "strip_width": 96,
+      "strip_height": 16,
+      "xorig": 0,
+      "yorig": 0,
+      "nes_bbox_rel": [
+        0,
+        0,
+        15,
+        15
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": true,
+      "rom_metasprites": [
+        {
+          "id": "$1A",
+          "attr_or": "$03"
+        },
+        {
+          "id": "$1B",
+          "attr_or": "$03"
+        },
+        {
+          "id": "$1C",
+          "attr_or": "$03"
+        },
+        {
+          "id": "$1D",
+          "attr_or": "$03"
+        },
+        {
+          "id": "$1E",
+          "attr_or": "$03"
+        },
+        {
+          "id": "$1F",
+          "attr_or": "$03"
+        }
+      ],
+      "notes": "Ducker floor ($07) red"
+    },
+    {
+      "gms_name": "spr_ducker_ceil_blue",
+      "file": "assets/sprites/enemies/spr_ducker_ceil_blue_strip6.png",
+      "frames": 6,
+      "frame_width": 16,
+      "frame_height": 16,
+      "strip_width": 96,
+      "strip_height": 16,
+      "xorig": 0,
+      "yorig": 0,
+      "nes_bbox_rel": [
+        0,
+        0,
+        15,
+        15
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": true,
+      "rom_metasprites": [
+        {
+          "id": "$1A",
+          "attr_or": "$80"
+        },
+        {
+          "id": "$1B",
+          "attr_or": "$80"
+        },
+        {
+          "id": "$1C",
+          "attr_or": "$80"
+        },
+        {
+          "id": "$1D",
+          "attr_or": "$80"
+        },
+        {
+          "id": "$1E",
+          "attr_or": "$80"
+        },
+        {
+          "id": "$1F",
+          "attr_or": "$80"
+        }
+      ],
+      "notes": "Ducker ceiling ($13) blue (ROM attr |= $80 V-flip)"
+    },
+    {
+      "gms_name": "spr_ducker_ceil_red",
+      "file": "assets/sprites/enemies/spr_ducker_ceil_red_strip6.png",
+      "frames": 6,
+      "frame_width": 16,
+      "frame_height": 16,
+      "strip_width": 96,
+      "strip_height": 16,
+      "xorig": 0,
+      "yorig": 0,
+      "nes_bbox_rel": [
+        0,
+        0,
+        15,
+        15
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": true,
+      "rom_metasprites": [
+        {
+          "id": "$1A",
+          "attr_or": "$83"
+        },
+        {
+          "id": "$1B",
+          "attr_or": "$83"
+        },
+        {
+          "id": "$1C",
+          "attr_or": "$83"
+        },
+        {
+          "id": "$1D",
+          "attr_or": "$83"
+        },
+        {
+          "id": "$1E",
+          "attr_or": "$83"
+        },
+        {
+          "id": "$1F",
+          "attr_or": "$83"
+        }
+      ],
+      "notes": "Ducker ceiling ($13) red (drops capsule)"
+    },
+    {
+      "gms_name": "spr_turret_floor_blue",
+      "file": "assets/sprites/enemies/spr_turret_floor_blue_strip6.png",
+      "frames": 6,
+      "frame_width": 14,
+      "frame_height": 15,
+      "strip_width": 84,
+      "strip_height": 15,
+      "xorig": -1,
+      "yorig": -1,
+      "nes_bbox_rel": [
+        1,
+        1,
+        14,
+        15
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": true,
+      "rom_metasprites": [
+        {
+          "id": "$74",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$73",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$72",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$75",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$76",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$77",
+          "attr_or": "$00"
+        }
+      ],
+      "notes": "Dee-01 floor turret ($11) blue: 0=L-steep,1=L-mid,2=L-low,3=R-steep,4=R-mid,5=R-low"
+    },
+    {
+      "gms_name": "spr_turret_floor_red",
+      "file": "assets/sprites/enemies/spr_turret_floor_red_strip6.png",
+      "frames": 6,
+      "frame_width": 14,
+      "frame_height": 15,
+      "strip_width": 84,
+      "strip_height": 15,
+      "xorig": -1,
+      "yorig": -1,
+      "nes_bbox_rel": [
+        1,
+        1,
+        14,
+        15
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": true,
+      "rom_metasprites": [
+        {
+          "id": "$74",
+          "attr_or": "$03"
+        },
+        {
+          "id": "$73",
+          "attr_or": "$03"
+        },
+        {
+          "id": "$72",
+          "attr_or": "$03"
+        },
+        {
+          "id": "$75",
+          "attr_or": "$03"
+        },
+        {
+          "id": "$76",
+          "attr_or": "$03"
+        },
+        {
+          "id": "$77",
+          "attr_or": "$03"
+        }
+      ],
+      "notes": "Dee-01 floor turret ($11) red (drops capsule)"
+    },
+    {
+      "gms_name": "spr_turret_ceil_blue",
+      "file": "assets/sprites/enemies/spr_turret_ceil_blue_strip6.png",
+      "frames": 6,
+      "frame_width": 14,
+      "frame_height": 15,
+      "strip_width": 84,
+      "strip_height": 15,
+      "xorig": -1,
+      "yorig": 0,
+      "nes_bbox_rel": [
+        1,
+        0,
+        14,
+        14
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": true,
+      "rom_metasprites": [
+        {
+          "id": "$74",
+          "attr_or": "$80"
+        },
+        {
+          "id": "$73",
+          "attr_or": "$80"
+        },
+        {
+          "id": "$72",
+          "attr_or": "$80"
+        },
+        {
+          "id": "$75",
+          "attr_or": "$80"
+        },
+        {
+          "id": "$76",
+          "attr_or": "$80"
+        },
+        {
+          "id": "$77",
+          "attr_or": "$80"
+        }
+      ],
+      "notes": "Dee-01 ceiling turret ($12) blue (ROM attr |= $80)"
+    },
+    {
+      "gms_name": "spr_turret_ceil_red",
+      "file": "assets/sprites/enemies/spr_turret_ceil_red_strip6.png",
+      "frames": 6,
+      "frame_width": 14,
+      "frame_height": 15,
+      "strip_width": 84,
+      "strip_height": 15,
+      "xorig": -1,
+      "yorig": 0,
+      "nes_bbox_rel": [
+        1,
+        0,
+        14,
+        14
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": true,
+      "rom_metasprites": [
+        {
+          "id": "$74",
+          "attr_or": "$83"
+        },
+        {
+          "id": "$73",
+          "attr_or": "$83"
+        },
+        {
+          "id": "$72",
+          "attr_or": "$83"
+        },
+        {
+          "id": "$75",
+          "attr_or": "$83"
+        },
+        {
+          "id": "$76",
+          "attr_or": "$83"
+        },
+        {
+          "id": "$77",
+          "attr_or": "$83"
+        }
+      ],
+      "notes": "Dee-01 ceiling turret ($12) red"
+    },
+    {
+      "gms_name": "spr_hatch_floor_blue",
+      "file": "assets/sprites/enemies/spr_hatch_floor_blue.png",
+      "frames": 1,
+      "frame_width": 32,
+      "frame_height": 27,
+      "strip_width": 32,
+      "strip_height": 27,
+      "xorig": 0,
+      "yorig": -5,
+      "nes_bbox_rel": [
+        0,
+        5,
+        31,
+        31
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": true,
+      "rom_metasprites": [
+        {
+          "id": "$78",
+          "attr_or": "$00"
+        }
+      ],
+      "notes": "Floor Hatch ($0F) healthy (0..2 damage)"
+    },
+    {
+      "gms_name": "spr_hatch_floor_red",
+      "file": "assets/sprites/enemies/spr_hatch_floor_red.png",
+      "frames": 1,
+      "frame_width": 32,
+      "frame_height": 27,
+      "strip_width": 32,
+      "strip_height": 27,
+      "xorig": 0,
+      "yorig": -5,
+      "nes_bbox_rel": [
+        0,
+        5,
+        31,
+        31
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": true,
+      "rom_metasprites": [
+        {
+          "id": "$78",
+          "attr_or": "$03"
+        }
+      ],
+      "notes": "Floor Hatch ($0F) damaged (3..4 damage, 5 HP total)"
+    },
+    {
+      "gms_name": "spr_hatch_ceil_blue",
+      "file": "assets/sprites/enemies/spr_hatch_ceil_blue.png",
+      "frames": 1,
+      "frame_width": 32,
+      "frame_height": 27,
+      "strip_width": 32,
+      "strip_height": 27,
+      "xorig": 0,
+      "yorig": 0,
+      "nes_bbox_rel": [
+        0,
+        0,
+        31,
+        26
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": true,
+      "rom_metasprites": [
+        {
+          "id": "$79",
+          "attr_or": "$00"
+        }
+      ],
+      "notes": "Ceiling Hatch ($10) healthy"
+    },
+    {
+      "gms_name": "spr_hatch_ceil_red",
+      "file": "assets/sprites/enemies/spr_hatch_ceil_red.png",
+      "frames": 1,
+      "frame_width": 32,
+      "frame_height": 27,
+      "strip_width": 32,
+      "strip_height": 27,
+      "xorig": 0,
+      "yorig": 0,
+      "nes_bbox_rel": [
+        0,
+        0,
+        31,
+        26
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": true,
+      "rom_metasprites": [
+        {
+          "id": "$79",
+          "attr_or": "$03"
+        }
+      ],
+      "notes": "Ceiling Hatch ($10) damaged (3..4 damage, 5 HP total)"
+    },
+    {
+      "gms_name": "spr_rush",
+      "file": "assets/sprites/enemies/spr_rush_strip8.png",
+      "frames": 8,
+      "frame_width": 16,
+      "frame_height": 16,
+      "strip_width": 128,
+      "strip_height": 16,
+      "xorig": 0,
+      "yorig": 0,
+      "nes_bbox_rel": [
+        0,
+        0,
+        15,
+        15
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": true,
+      "rom_metasprites": [
+        {
+          "id": "$5E",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$5F",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$60",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$61",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$62",
+          "attr_or": "$80"
+        },
+        {
+          "id": "$61",
+          "attr_or": "$80"
+        },
+        {
+          "id": "$60",
+          "attr_or": "$80"
+        },
+        {
+          "id": "$5F",
+          "attr_or": "$80"
+        }
+      ],
+      "notes": "Hatch-spawned Rush ($09/$0C) 8-frame tumble (4f/frame)"
+    },
+    {
+      "gms_name": "spr_volcano_rock",
+      "file": "assets/sprites/enemies/spr_volcano_rock.png",
+      "frames": 1,
+      "frame_width": 11,
+      "frame_height": 10,
+      "strip_width": 11,
+      "strip_height": 10,
+      "xorig": -3,
+      "yorig": -4,
+      "nes_bbox_rel": [
+        3,
+        4,
+        13,
+        13
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": false,
+      "rom_metasprites": [
+        {
+          "id": "$58",
+          "attr_or": "$00"
+        }
+      ],
+      "notes": "Volcano rock ($0A)"
+    },
+    {
+      "gms_name": "spr_enemy_bullet",
+      "file": "assets/sprites/enemies/spr_enemy_bullet.png",
+      "frames": 1,
+      "frame_width": 6,
+      "frame_height": 6,
+      "strip_width": 6,
+      "strip_height": 6,
+      "xorig": -9,
+      "yorig": -8,
+      "nes_bbox_rel": [
+        9,
+        8,
+        14,
+        13
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": false,
+      "rom_metasprites": [
+        {
+          "id": "$25",
+          "attr_or": "$00"
+        }
+      ],
+      "notes": "Aimed enemy bullet"
+    },
+    {
+      "gms_name": "spr_big_core_hull",
+      "file": "assets/sprites/boss/spr_big_core_hull.png",
+      "frames": 1,
+      "frame_width": 32,
+      "frame_height": 48,
+      "strip_width": 32,
+      "strip_height": 48,
+      "xorig": -8,
+      "yorig": 2,
+      "nes_bbox_rel": [
+        8,
+        -2,
+        39,
+        45
+      ],
+      "chr_bank": 2,
+      "behind_bg_trees": false,
+      "rom_metasprites": [
+        {
+          "id": "$85",
+          "attr_or": "$00"
+        }
+      ],
+      "notes": "Big Core outer hull (drawn at boss_x, boss_y - 20)"
+    },
+    {
+      "gms_name": "spr_big_core_core",
+      "file": "assets/sprites/boss/spr_big_core_core_strip2.png",
+      "frames": 2,
+      "frame_width": 16,
+      "frame_height": 16,
+      "strip_width": 32,
+      "strip_height": 16,
+      "xorig": -16,
+      "yorig": 6,
+      "nes_bbox_rel": [
+        16,
+        -6,
+        31,
+        9
+      ],
+      "chr_bank": 2,
+      "behind_bg_trees": false,
+      "rom_metasprites": [
+        {
+          "id": "$32",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$32",
+          "attr_or": "$03"
+        }
+      ],
+      "notes": "Big Core core: 0=cyan (vulnerable), 1=red (invulnerable/warning)"
+    },
+    {
+      "gms_name": "spr_big_core_barriers",
+      "file": "assets/sprites/boss/spr_big_core_barriers_strip6.png",
+      "frames": 6,
+      "frame_width": 24,
+      "frame_height": 32,
+      "strip_width": 144,
+      "strip_height": 32,
+      "xorig": 8,
+      "yorig": 14,
+      "nes_bbox_rel": [
+        -8,
+        -14,
+        15,
+        17
+      ],
+      "chr_bank": 2,
+      "behind_bg_trees": false,
+      "rom_metasprites": [
+        {
+          "id": "$6C",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$6D",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$6E",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$6F",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$70",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$71",
+          "attr_or": "$00"
+        }
+      ],
+      "notes": "Big Core barrier states for damage 0..5 (destroyed at 6)"
+    },
+    {
+      "gms_name": "spr_big_core_laser",
+      "file": "assets/sprites/boss/spr_big_core_laser.png",
+      "frames": 1,
+      "frame_width": 16,
+      "frame_height": 4,
+      "strip_width": 16,
+      "strip_height": 4,
+      "xorig": 0,
+      "yorig": -1,
+      "nes_bbox_rel": [
+        0,
+        1,
+        15,
+        4
+      ],
+      "chr_bank": 2,
+      "behind_bg_trees": false,
+      "rom_metasprites": [
+        {
+          "id": "$41",
+          "attr_or": "$00"
+        }
+      ],
+      "notes": "Big Core horizontal laser"
+    },
+    {
+      "gms_name": "spr_exp_fan",
+      "file": "assets/sprites/fx/spr_exp_fan_strip3.png",
+      "frames": 3,
+      "frame_width": 15,
+      "frame_height": 16,
+      "strip_width": 45,
+      "strip_height": 16,
+      "xorig": 0,
+      "yorig": 0,
+      "nes_bbox_rel": [
+        0,
+        0,
+        14,
+        15
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": false,
+      "rom_metasprites": [
+        {
+          "id": "$26",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$27",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$28",
+          "attr_or": "$00"
+        }
+      ],
+      "notes": "Fan explosion (type 0, 6f/frame)"
+    },
+    {
+      "gms_name": "spr_exp_enemy",
+      "file": "assets/sprites/fx/spr_exp_enemy_strip4.png",
+      "frames": 4,
+      "frame_width": 15,
+      "frame_height": 16,
+      "strip_width": 60,
+      "strip_height": 16,
+      "xorig": 0,
+      "yorig": 0,
+      "nes_bbox_rel": [
+        0,
+        0,
+        14,
+        15
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": false,
+      "rom_metasprites": [
+        {
+          "id": "$29",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$2A",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$2B",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$2C",
+          "attr_or": "$00"
+        }
+      ],
+      "notes": "Standard enemy explosion (type 1, 6f/frame)"
+    },
+    {
+      "gms_name": "spr_exp_large",
+      "file": "assets/sprites/fx/spr_exp_large_strip5.png",
+      "frames": 5,
+      "frame_width": 32,
+      "frame_height": 32,
+      "strip_width": 160,
+      "strip_height": 32,
+      "xorig": 0,
+      "yorig": 0,
+      "nes_bbox_rel": [
+        0,
+        0,
+        31,
+        31
+      ],
+      "chr_bank": 0,
+      "behind_bg_trees": false,
+      "rom_metasprites": [
+        {
+          "id": "$6B",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$6A",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$69",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$68",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$6A",
+          "attr_or": "$00"
+        }
+      ],
+      "notes": "Hatch explosion (type 2, 6f/frame)"
+    },
+    {
+      "gms_name": "spr_exp_boss",
+      "file": "assets/sprites/fx/spr_exp_boss_strip6.png",
+      "frames": 6,
+      "frame_width": 48,
+      "frame_height": 48,
+      "strip_width": 288,
+      "strip_height": 48,
+      "xorig": 8,
+      "yorig": 8,
+      "nes_bbox_rel": [
+        -8,
+        -8,
+        39,
+        39
+      ],
+      "chr_bank": 2,
+      "behind_bg_trees": false,
+      "rom_metasprites": [
+        {
+          "id": "$A2",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$6B",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$6A",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$69",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$68",
+          "attr_or": "$00"
+        },
+        {
+          "id": "$6A",
+          "attr_or": "$00"
+        }
+      ],
+      "notes": "Big Core explosion (type 4, 6f/frame)"
+    },
+    {
+      "gms_name": "spr_hud_gauge_blue",
+      "file": "assets/sprites/hud/spr_hud_gauge_blue_strip7.png",
+      "frames": 7,
+      "frame_width": 32,
+      "frame_height": 8,
+      "strip_width": 224,
+      "strip_height": 8,
+      "xorig": 0,
+      "yorig": 0,
+      "chr_bank": 1,
+      "behind_bg_trees": false,
+      "notes": "Power-up gauge boxes (blue): 0=SPEED UP,1=MISSILE,2=DOUBLE,3=LASER,4=OPTION,5=?,6=BLANK"
+    },
+    {
+      "gms_name": "spr_hud_gauge_orange",
+      "file": "assets/sprites/hud/spr_hud_gauge_orange_strip7.png",
+      "frames": 7,
+      "frame_width": 32,
+      "frame_height": 8,
+      "strip_width": 224,
+      "strip_height": 8,
+      "xorig": 0,
+      "yorig": 0,
+      "chr_bank": 1,
+      "behind_bg_trees": false,
+      "notes": "Power-up gauge boxes (orange): 0=SPEED UP,1=MISSILE,2=DOUBLE,3=LASER,4=OPTION,5=?,6=BLANK"
+    },
+    {
+      "gms_name": "spr_hud_life_icon",
+      "file": "assets/sprites/hud/spr_hud_life_icon.png",
+      "frames": 1,
+      "frame_width": 8,
+      "frame_height": 8,
+      "strip_width": 8,
+      "strip_height": 8,
+      "xorig": 0,
+      "yorig": 0,
+      "chr_bank": 1,
+      "behind_bg_trees": false,
+      "notes": "HUD life indicator icon (CHR bank 1 tile $61)"
+    },
+    {
+      "gms_name": "spr_hud_digits",
+      "file": "assets/sprites/hud/spr_hud_digits_strip10.png",
+      "frames": 10,
+      "frame_width": 8,
+      "frame_height": 8,
+      "strip_width": 80,
+      "strip_height": 8,
+      "xorig": 0,
+      "yorig": 0,
+      "chr_bank": 1,
+      "behind_bg_trees": false,
+      "notes": "HUD digits 0-9 (8x8, CHR bank 1 tiles $30-$39)"
+    },
+    {
+      "gms_name": "spr_hud_1p",
+      "file": "assets/sprites/hud/spr_hud_1p.png",
+      "frames": 1,
+      "frame_width": 16,
+      "frame_height": 8,
+      "strip_width": 16,
+      "strip_height": 8,
+      "xorig": 0,
+      "yorig": 0,
+      "chr_bank": 1,
+      "behind_bg_trees": false,
+      "notes": "HUD '1P' label (tiles $31 $66)"
+    },
+    {
+      "gms_name": "spr_hud_hi",
+      "file": "assets/sprites/hud/spr_hud_hi.png",
+      "frames": 1,
+      "frame_width": 16,
+      "frame_height": 8,
+      "strip_width": 16,
+      "strip_height": 8,
+      "xorig": 0,
+      "yorig": 0,
+      "chr_bank": 1,
+      "behind_bg_trees": false,
+      "notes": "HUD 'HI' label (tiles $64 $65)"
+    },
+    {
+      "gms_name": "spr_hud_gameover",
+      "file": "assets/sprites/hud/spr_hud_gameover.png",
+      "frames": 1,
+      "frame_width": 104,
+      "frame_height": 8,
+      "strip_width": 104,
+      "strip_height": 8,
+      "xorig": 0,
+      "yorig": 0,
+      "chr_bank": 1,
+      "behind_bg_trees": false,
+      "notes": "HUD '1P  GAME OVER' banner (PRG $86E8, replaces power-up bar at x=72, y=212)"
+    }
+  ]
+}
