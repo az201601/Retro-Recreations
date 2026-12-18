@@ -13,8 +13,8 @@ No `.project.gmx` or `.gmx` files are included — create the project yourself i
 - [x] **Step 3:** Audio & verified seamless looping (4 looping tracks, ROM fade-outs, pause chime, Stage 1 music transitions)
 - [x] **Step 4:** Vic Viper player ship movement, banking, and thruster
 - [x] **Step 5:** Terrain collision, death/respawn, checkpoints, and Game Over
-- [ ] **Step 6 (current):** Player shooting, weapons (Normal / Double / Laser / Missile), and Options
-- [ ] **Step 7:** Power-up capsules, power-up gauge, Shield (`?`), and Konami code
+- [x] **Step 6:** Player shooting, weapons (Normal / Double / Laser / Missile), and Options
+- [ ] **Step 7 (current):** Power-up capsules, power-up gauge, Shield (`?`), and Konami code
 - [ ] **Step 8:** Basic air enemies, spawner, explosions, score, and bonus popups
 - [ ] **Step 9:** Ground enemies (Ducker, Dee-01 Turret, Hatch + Rush) & enemy bullets
 - [ ] **Step 10:** Twin volcanoes eruption sequence (`$0C00`)
@@ -29,56 +29,64 @@ No `.project.gmx` or `.gmx` files are included — create the project yourself i
 - **Step 3:** 5 sounds from `assets/audio/` (`snd_bgm_stage_intro`, `snd_bgm_stage1`, `snd_bgm_boss`, `snd_sfx_volcano_rumble`, `snd_sfx_pause` — **Uncompressed - Not Streamed**, Mono, 44100 Hz, 16 Bit, New Audio Engine), `scr_play_bgm`, `scr_fx_step`, and `obj_game` → `Other → Game End`.
 - **Step 4:** `spr_vic_viper` (`assets/sprites/player/spr_vic_viper_strip3.png`, 3× `26×13`, origin `(10, 0)`), `obj_player` (`Create`, `Draw`, not placed in `rm_stage1`), `scr_apply_sprite_offsets`, `scr_player_step`.
 - **Step 5:** `spr_player_death` (`assets/sprites/player/spr_player_death_strip4.png`, 4× `28×15`, origin `(6, 0)`), 2 one-shot sounds (`snd_sfx_player_death`, `snd_bgm_game_over`), `scr_stage1_collision_data`, `scr_tile_solid`, `scr_kill_player`, `scr_collisions_step`, `scr_init_checkpoint`.
+- **Step 6:** 6 sprites from `assets/sprites/player/` (`spr_option`, `spr_shot`, `spr_double`, `spr_laser`, `spr_missile_fall`, `spr_missile_ground`), 2 one-shot sounds (`snd_sfx_shot`, `snd_sfx_laser`), `obj_player_shot` (`Create`, `Draw`, `Depth = -2`, not placed in `rm_stage1`), `scr_fire_player_weapon`.
 
 ---
 
-## Step 6 — Player Shooting, Weapons & Options
+## Step 7 — Power-Up Capsules, Gauge, Shield (`?`) & Konami Code
 
-*(Only add/update the items below — leave all Step 1–5 backgrounds, sprites, sounds, `scr_draw_hud`, `scr_play_bgm`, `scr_fx_step`, `scr_stage1_collision_data`, `scr_tile_solid`, `scr_kill_player`, `scr_collisions_step`, `scr_init_game`, `obj_game`, and `obj_fg_trees` untouched.)*
+*(Only add/update the items below — leave all Step 1–6 backgrounds, sprites, sounds, `scr_draw_hud`, `scr_play_bgm`, `scr_stage1_collision_data`, `scr_tile_solid`, `scr_fire_player_weapon`, `obj_game`, `obj_fg_trees`, and `obj_player_shot` untouched.)*
 
-### 1. Import 6 Sprites (`Sprites`)
+### 1. Import 4 Sprites (`Sprites`)
 
-Import these 6 RGBA PNGs from `assets/sprites/player/` (**exact case-sensitive names**, **Remove Background** unchecked):
-- `spr_option_strip2.png` auto-splits into 2 frames on **Load Sprite** (or **Create from Strip**: `2` images, `2` per row, `16×10`). The other 5 are single-frame PNGs (no `_strip1` suffix).
-- **You do NOT need to type the negative origins manually** — `scr_apply_sprite_offsets()` applies all 6 exact ROM origins automatically at startup (they are listed below for reference only).
+Import these 4 RGBA PNG strips (**exact case-sensitive names**, **Remove Background** unchecked; each `_stripN` auto-splits on **Load Sprite**):
+- **You do NOT need to type the negative origins manually** — `scr_apply_sprite_offsets()` applies all 12 exact ROM origins automatically at startup (listed below for reference only).
 
 | GMS Name | File | Frames | Frame Size | Origin `(X, Y)` |
 | --- | --- | ---: | :---: | :---: |
-| `spr_option` | `assets/sprites/player/spr_option_strip2.png` | 2 | `16×10` | `(8, -3)` |
-| `spr_shot` | `assets/sprites/player/spr_shot.png` | 1 | `8×3` | `(0, -7)` |
-| `spr_double` | `assets/sprites/player/spr_double.png` | 1 | `7×7` | `(-9, 0)` |
-| `spr_laser` | `assets/sprites/player/spr_laser.png` | 1 | `16×2` | `(0, -7)` |
-| `spr_missile_fall` | `assets/sprites/player/spr_missile_fall.png` | 1 | `7×8` | `(-1, 0)` |
-| `spr_missile_ground` | `assets/sprites/player/spr_missile_ground.png` | 1 | `8×4` | `(0, -8)` |
+| `spr_shield_blue` | `assets/sprites/player/spr_shield_blue_strip4.png` | 4 | `8×16` | `(-15, 1)` |
+| `spr_shield_red` | `assets/sprites/player/spr_shield_red_strip4.png` | 4 | `8×16` | `(-15, 1)` |
+| `spr_capsule_red` | `assets/sprites/pickups/spr_capsule_red_strip3.png` | 3 | `16×14` | `(0, -1)` |
+| `spr_capsule_blue` | `assets/sprites/pickups/spr_capsule_blue_strip3.png` | 3 | `16×14` | `(0, -1)` |
 
-### 2. Import 2 Sounds (`Sounds`)
+### 2. Import 4 Sounds (`Sounds`)
 
-Import these 2 one-shot WAVs from `assets/audio/` (**exact case-sensitive names**, **Uncompressed - Not Streamed**, **Mono**, **44100 Hz**, **16 Bit**):
+Import these 4 one-shot WAVs from `assets/audio/` (**exact case-sensitive names**, **Uncompressed - Not Streamed**, **Mono**, **44100 Hz**, **16 Bit**):
 
 | GMS Name | File | Duration | Loops |
 | --- | --- | ---: | :---: |
-| `snd_sfx_shot` | `assets/audio/sfx_shot.wav` | 0.377 s | No |
-| `snd_sfx_laser` | `assets/audio/sfx_laser.wav` | 0.512 s | No |
+| `snd_sfx_capsule_red` | `assets/audio/sfx_capsule_red.wav` | 0.706 s | No |
+| `snd_sfx_capsule_blue` | `assets/audio/sfx_capsule_blue.wav` | 1.031 s | No |
+| `snd_sfx_powerup` | `assets/audio/sfx_powerup.wav` | 0.802 s | No |
+| `snd_sfx_bonus_1up` | `assets/audio/sfx_bonus_1up.wav` | 1.328 s | No |
 
-*(Missiles share no separate firing SFX in NES Gradius. 11 one-shot WAVs remain in `assets/audio/` for Steps 7–11.)*
+*(7 one-shot WAVs remain in `assets/audio/` for Steps 8–11. In the NES ROM, Shield bullet-absorbs are silent; enemy body hits play the destroyed enemy's explosion SFX in Step 8, and `snd_sfx_metal_hit` is for shots hitting armored hulls in later steps.)*
 
 ### 3. Add 1 New Object (`Objects`)
 
-- Create **`obj_player_shot`** (`Depth = -2`, `Visible = true`, `Solid = false`, `Persistent = false`; no sprite needed — `Draw` selects the sprite from `s_type`).
-- **Do NOT place `obj_player_shot` in `rm_stage1`** — spawned automatically when firing.
+- Create **`obj_capsule`** (`Depth = -14`, `Visible = true`, `Solid = false`, `Persistent = false`; no sprite needed — `Draw` selects red or blue).
+- **Do NOT place `obj_capsule` in `rm_stage1`** — spawned automatically by `scr_spawn_capsule()`.
 - Add **2 events** (each using **Execute a piece of code**):
-  - **Create** ← `gml/objects/obj_player_shot/Create.gml`
-  - **Draw** ← `gml/objects/obj_player_shot/Draw.gml`
+  - **Create** ← `gml/objects/obj_capsule/Create.gml`
+  - **Draw** ← `gml/objects/obj_capsule/Draw.gml`
 
-### 4. Add 1 New Script & Replace 5 Scripts (`Scripts`)
+### 4. Add 5 New Scripts & Replace 9 Scripts (`Scripts`)
 
-- **New:**
-  - `scr_fire_player_weapon` (`gml/scripts/scr_fire_player_weapon.gml`)
-- **Replace contents:**
+- **New (5):**
+  - `scr_add_score` (`gml/scripts/scr_add_score.gml`)
+  - `scr_spawn_capsule` (`gml/scripts/scr_spawn_capsule.gml`)
+  - `scr_powerup_advance` (`gml/scripts/scr_powerup_advance.gml`)
+  - `scr_powerup_activate` (`gml/scripts/scr_powerup_activate.gml`)
+  - `scr_update_rank` (`gml/scripts/scr_update_rank.gml`)
+- **Replace contents (9):**
   - `scr_constants` (`gml/scripts/scr_constants.gml`)
   - `scr_apply_sprite_offsets` (`gml/scripts/scr_apply_sprite_offsets.gml`)
+  - `scr_init_game` (`gml/scripts/scr_init_game.gml`)
   - `scr_init_checkpoint` (`gml/scripts/scr_init_checkpoint.gml`)
+  - `scr_kill_player` (`gml/scripts/scr_kill_player.gml`)
+  - `scr_collisions_step` (`gml/scripts/scr_collisions_step.gml`)
   - `scr_player_step` (`gml/scripts/scr_player_step.gml`)
+  - `scr_fx_step` (`gml/scripts/scr_fx_step.gml`)
   - `scr_game_step` (`gml/scripts/scr_game_step.gml`)
 
 ### 5. Update 2 Events on `obj_player` (`Objects`)
@@ -86,15 +94,27 @@ Import these 2 one-shot WAVs from `assets/audio/` (**exact case-sensitive names*
 - `obj_player` → **Create** ← `gml/objects/obj_player/Create.gml`
 - `obj_player` → **Draw** ← `gml/objects/obj_player/Draw.gml`
 
-### Step 6 Test Checklist (press **F5**)
+*(Also note: this update fixes a subtle ROM detail — each Option now uses its own independent 8-frame pulse counter (`PRG $A0C8–$A0DE`), so Options bought at different times pulse out of phase just like on NES.)*
 
-- Press or hold **Z**, **J**, or **Space** (NES **A** button) to fire:
-  - **Tap** fires immediately; up to **2** shots on screen at once for Vic Viper.
-  - **Hold** autofires every `20` frames (~3 shots/sec) with `snd_sfx_shot`.
-- Use the **temporary Step 6 test keys** *(replace Step 5's `5` key; removed in Step 7)* and notice the bottom HUD gauge automatically blanks out already-owned slots:
-  - Top-row **`6`** — cycle **Normal → Double → Laser**:
-    - **Double:** fires 1 straight shot + 1 diagonal-up (`+4, -4`) shot simultaneously per emitter (`snd_sfx_shot`); diagonal-up culls at `y < 16` or on ceiling rock.
-    - **Laser:** fast cyan beam (`+12 px/f`, up to 2 active per emitter, `snd_sfx_laser`), stops on solid terrain or `x >= 240`.
-  - Top-row **`7`** — toggle **Missile**: drops at `(+0.5, +2)` (`spr_missile_fall`), switches to `spr_missile_ground` and crawls right along flat rock floors at `(+2, 0)`, and disappears against vertical walls or off-screen (`x >= 248` / `y >= 200`).
-  - Top-row **`8`** — cycle **Options `0 → 1 → 2`**: glowing orbs pulse every `8` frames, follow Vic Viper's exact movement path (`11` and `22` movement frames behind), **stop moving** whenever Vic Viper stands still, and fire matching weapons/missiles (up to `9` projectiles total: `6` primary + `3` missiles).
-- Fly into rock to die: shots already in flight finish/cull during the explosion, then all weapons, Options, and projectiles clear cleanly on checkpoint respawn (and on **R**).
+### Step 7 Test Checklist (press **F5**)
+
+Temporary Step 7 top-row test keys *(replace Step 6's `6`/`7`/`8`; removed in Step 8 once enemies drop capsules)*:
+- **`6`** — spawn a capsule ahead of Vic Viper (`scr_spawn_capsule`: red for 1–15, **every 16th is blue**). Capsules spin at 6f/frame, drift left with the terrain (`0.5 px/f`, frozen when scroll stops), render in front of green trees, and despawn at `x < 8`.
+- **`7`** — force-spawn a **blue** capsule ahead of Vic Viper *(plays `snd_sfx_capsule_blue`; enemy screen-clear arrives in Step 8)*.
+- **`8`** — simulate a non-terrain hit (`scr_kill_player(false)`).
+
+Things to verify:
+- **Red capsules & gauge (`X` or `K` = NES B):**
+  - Picking up a red capsule adds **`+500`** pts, plays `snd_sfx_capsule_red`, and shifts the orange highlight `1 → 2 → 3 → 4 → 5 → 6` (`SPEED UP`, `MISSILE`, `DOUBLE`, `LASER`, `OPTION`, `?`).
+  - Pressing or holding **`X` / `K`** activates the highlighted slot, resets cursor to `0`, plays `snd_sfx_powerup`, and blanks out already-owned/maxed slots (`MISSILE`, active `DOUBLE`/`LASER`, `OPTION` at `2`, `?` while active).
+  - Buy **`SPEED UP`** repeatedly (`SPEED UP` never blanks out; speeds rise `1.0 → 1.5 → 2.0 → 2.5 → 3.0 … 8.0 px/f`) and buy 2 **`OPTION`**s (note the spacing widens directly with `SPEED UP` — `33 px` at 4 Speed Ups — and Options bought a moment apart pulse out of phase!).
+- **Secret wrap bonus (`7 → 1`):**
+  - Wrap from `?` back to `SPEED UP` when the score's thousands digit is **`5`** (e.g., from `0000000`: collect **4** red capsules → `0002000`, spend on `LASER`, collect **6** → `0005000` with `?` lit, collect **1** more → jumps to **`0015500`**!).
+  - Wrap when the thousands digit is **`0`** (e.g., keep wrapping to `0010xxx` / `0020xxx` / `0030xxx`) → unlocks **4-frame rapid autofire** while holding **Z / J / Space** (resets back to 20f on death).
+- **Shield (`?`):**
+  - Activate slot 6 (`?`): twin cyan orbs spin in front of Vic Viper (`HP = 5`, behind green foreground trees).
+  - Tap **`8`** four times → drops `5 → 4 → 3 → 2 → 1` and turns **red** at `HP = 1`. Tap **`8`** a 5th time → Shield vanishes (`?` reappears in HUD). Tap **`8`** a 6th time → Vic Viper explodes.
+  - Activate Shield again and fly straight into **rock** → dies immediately (terrain bypasses Shield).
+- **Konami code (while paused):**
+  - Press **Enter** to pause, then tap **`↑ ↑ ↓ ↓ ← → ← → B A`** (Arrows or WASD, `X`/`K`, `Z`/`J`/`Space`). Just like the original NES ROM, it triggers **silently** while paused — `MISSILE`, `OPTION`, and `?` blank out and the blue Shield appears immediately (grants `Shield 5`, `Missile`, `Speed 1`, `2 Options`). Press **Enter** to resume.
+  - Pause and enter it a **second** time → ignored (1 use per game, plus `+1` per defeated boss in Step 11; press **`R`** to start a fresh game and use it again).

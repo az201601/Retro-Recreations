@@ -1,11 +1,15 @@
 /// scr_init_checkpoint()
-// Resets per-life Stage 1 state, player, shots, and BGM at global.checkpoint_screen.
-// Matches PRG $9B3E-$9C44 (currently populated through Step 6).
+// Resets per-life Stage 1 state, player, shots, capsules, and BGM at global.checkpoint_screen.
+// Matches PRG $9B3E-$9C44 (currently populated through Step 7).
 
 var i;
 
-// Clear active projectiles & reset 9-slot player shot pool
+// Clear active projectiles, capsules & reset 9-slot player shot pool
 with (obj_player_shot)
+{
+    instance_destroy();
+}
+with (obj_capsule)
 {
     instance_destroy();
 }
@@ -34,11 +38,15 @@ global.has_missile = 0;                     // NES $41
 global.cursor = global.saved_cursor;        // NES $42 (0..6)
 global.weapon = global.WPN_NORMAL;          // NES $44
 global.options = 0;                         // NES $45 (0..2)
-global.shield_hp = 0;                       // NES $46
+global.shield_hp = 0;                       // NES $46 (0..5)
+global.capsule_counter = 0;                 // NES $47 (every 16th capsule is blue)
 global.autofire_delay = global.AUTOFIRE_NORMAL; // NES $35 (20 or 4)
+global.rank = 0;                            // NES $17 (0..7)
+global.konami_idx = 0;                      // NES $33
 
 // Scroll & stage progression state
 global.scroll_x = global.checkpoint_screen * 256; // 0, 512, 1024, 1536, or 2048
+global.scroll_dx = 0;
 global.scroll_frozen = false;
 global.boss_defeated = false;               // Step 11 sets true once Big Core is defeated
 global.gstate = global.GS_PLAY;

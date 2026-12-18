@@ -57,8 +57,9 @@ if (instance_exists(global.player_inst) && global.player_inst.alive)
         pl.bank_frame = 0;
     }
 
-    // 3. 24-slot circular Option history (advances ONLY while moving, PRG $A080/$A2A9)
-    if (mx != 0 || my != 0)
+    // 3. 24-slot circular Option history (advances whenever any D-pad bit is held,
+    //    PRG $A080/$A2A9: AND #$0F, offsets -11 and -22 movement frames).
+    if ((global.in_held & 15) != 0)
     {
         pl.trail_head = (pl.trail_head + 1) mod global.OPT_TRAIL_LEN;
         pl.trail_x[pl.trail_head] = pl.x;
@@ -70,7 +71,20 @@ if (instance_exists(global.player_inst) && global.player_inst.alive)
     pl.opt_y[0] = pl.trail_y[idx1];
     pl.opt_x[1] = pl.trail_x[idx2];
     pl.opt_y[1] = pl.trail_y[idx2];
-    pl.opt_frame = (global.frame_count >> 3) & 1; // Toggles every 8 frames (PRG $A0D3)
+
+    // Independent Option pulse counters (PRG $A0C8-$A0DE: $0141,X ticks only once
+    // that Option is owned, so Options acquired at different times pulse out of phase).
+    if (global.options >= 1)
+    {
+        pl.opt_anim[0] = (pl.opt_anim[0] + 1) & 255;
+        pl.opt_frame[0] = (pl.opt_anim[0] >> 3) & 1;
+    }
+    if (global.options >= 2)
+    {
+        pl.opt_anim[1] = (pl.opt_anim[1] + 1) & 255;
+        pl.opt_frame[1] = (pl.opt_anim[1] >> 3) & 1;
+    }
+    pl.shield_frame = (global.frame_count >> 2) & 3; // 4 frames/subimage
 
     // 4. Firing (PRG $A108-$A16E):
     //    - Iterates emitters from active Options down to ship (0..2).
