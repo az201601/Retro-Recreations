@@ -1,7 +1,7 @@
 /// scr_constants()
 // Initializes global ROM-verified constants for NES Gradius (USA) Stage 1.
 // Uses global.* fields instead of #macro / enum for strict GMS 1.4.1760 compatibility.
-// Currently populated through Step 4 (viewport, scroll, HUD, pause, audio, player).
+// Currently populated through Step 5 (viewport, scroll, HUD, pause, audio, player, collision).
 
 // Viewport & layout (native 256x240 NTSC PPU, sprite-0 HUD split at y = 209)
 global.SCREEN_W = 256;
@@ -11,6 +11,7 @@ global.HUD_Y = 209;
 
 // Game states (matches NES $1B progression)
 global.GS_PLAY = 0;          // Normal scrolling & play ($1B = $80)
+global.GS_DYING = 5;         // 120-frame death explosion ($1B = $A0, $C1E0)
 global.GS_GAMEOVER = 6;      // 1P GAME OVER banner ($1B = $C0, $980E)
 
 // Scroll speed & Stage 1 milestones (PRG $834F, $837A-$839A, $98EE, $98FD, $991A, $9A3D)
@@ -22,6 +23,7 @@ global.SC_VOLCANO_STOP = 3072;      // $0C00: Aircraft Carrier ($A5) + rumble ($
 global.SC_BOSS_STOP = 3328;         // $0D00: Big Core boss arena
 global.SC_POST_BOSS_BGM = 3359;     // $0D1F: restart Beginning of the History ($93)
 global.SC_STAGE_END = 3584;         // $0E00: end of Stage 1
+global.CP_MAX_SCREEN = 8;           // $97BB: even checkpoint screens {0,2,4,6,8}
 
 // Player (Vic Viper) constants (PRG $9BD4, $9FFC-$A0C7)
 global.PL_MIN_X = 16;               // $10
@@ -32,6 +34,8 @@ global.PL_SPAWN_X = 80;             // $50
 global.PL_SPAWN_Y = 96;             // $60
 global.PL_MAX_SPEED_NUM = 16;       // $A00B: min(speed_lvl + 2, 16) * 0.5 -> max 8.0 px/f
 global.PL_TILT_FRAMES = 8;          // $A0BA: frames before banking up/down
+global.DEATH_DELAY = 120;           // $C1E0 ($78): frames before respawn / Game Over
+global.GAMEOVER_DELAY = 120;        // $9823 ($78): Game Over timer
 
 // HUD, score, lives & power-up slot constants (PRG $8052, $82FA, $8498, $89D5)
 global.START_LIVES = 3;      // Displays 3,2,1,0; game over when dying at 0

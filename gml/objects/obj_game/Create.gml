@@ -23,4 +23,5 @@ window_set_size(768, 720);
 
 scr_constants();
 scr_apply_sprite_offsets();
+scr_stage1_collision_data();
 scr_init_game();

@@ -1,7 +1,7 @@
 /// scr_game_step()
-// Master 60 Hz frame update driven by obj_game (Step 4: input, pause, scroll, audio, player).
+// Master 60 Hz frame update driven by obj_game (Step 5: collision, death, checkpoints, Game Over).
 
-var cur, spd, sc_prev, sc_now;
+var cur, spd, sc_prev, sc_now, scr_idx, cp_scr;
 
 // 0. Cycle crisp integer window scale (1x / 2x / 3x / 4x)
 if (keyboard_check_pressed(vk_f1))
@@ -26,27 +26,35 @@ global.in_prev = global.in_held;
 global.in_held = cur;
 global.in_press = cur & (255 - global.in_prev);
 
-// 2. Restart from the beginning
+// 2. Restart a fresh game at any time
 if (keyboard_check_pressed(ord("R")))
 {
     scr_init_game();
     exit;
 }
 
-// 3. Pause toggle on Start / Enter (freezes scroll/ship, pauses BGM/rumble, plays $3B chime)
+// 3. Start / Enter: restart from Game Over, or toggle pause during play (PRG $9760)
 if ((global.in_press & 16) != 0)
 {
-    global.paused = !global.paused;
-    if (global.paused)
+    if (global.gstate == global.GS_GAMEOVER)
     {
-        audio_pause_all();
-        audio_play_sound(snd_sfx_pause, 10, false);
+        scr_init_game();
+        exit;
     }
-    else
+    if (global.gstate != global.GS_DYING)
     {
-        audio_resume_all();
+        global.paused = !global.paused;
+        if (global.paused)
+        {
+            audio_pause_all();
+            audio_play_sound(snd_sfx_pause, 10, false);
+        }
+        else
+        {
+            audio_resume_all();
+        }
+        exit;
     }
-    exit;
 }
 
 if (global.paused)
@@ -56,14 +64,53 @@ if (global.paused)
 
 global.frame_count += 1;
 
-// Temporary Step 4 test helper (removed in Step 5):
-//   top-row 4 = cycle speed_lvl 0..14 (1.0..8.0 px/f in 0.5 px/f steps)
-if (keyboard_check_pressed(ord("4")))
+// 4. Death sequence & Game Over states (PRG $C1E0, $980E)
+if (global.gstate == global.GS_DYING)
 {
-    global.speed_lvl = (global.speed_lvl + 1) mod 15;
+    scr_player_step();
+    scr_fx_step();
+    global.state_timer -= 1;
+    if (global.state_timer <= 0)
+    {
+        if (global.lives_val <= 0)
+        {
+            global.gstate = global.GS_GAMEOVER;
+            global.state_timer = global.GAMEOVER_DELAY;
+            with (obj_player)
+            {
+                instance_destroy();
+            }
+            global.player_inst = noone;
+            scr_play_bgm(snd_bgm_game_over, false, 0, 0);
+        }
+        else
+        {
+            global.lives_val -= 1;
+            scr_init_checkpoint();
+        }
+    }
+    exit;
 }
 
-// 4. Advance Stage 1 playfield scroll & trigger ROM music milestones
+if (global.gstate == global.GS_GAMEOVER)
+{
+    scr_fx_step();
+    if (global.state_timer > 0)
+    {
+        global.state_timer -= 1;
+    }
+    exit;
+}
+
+// Temporary Step 5 test helper (removed in Step 6):
+//   top-row 5 = trigger test death anywhere (handy for testing starfield checkpoints 0/512)
+if (keyboard_check_pressed(ord("5")))
+{
+    scr_kill_player(true);
+    exit;
+}
+
+// 5. Advance Stage 1 playfield scroll, checkpoints & ROM music milestones
 sc_prev = floor(global.scroll_x);
 if (!global.scroll_frozen)
 {
@@ -86,6 +133,14 @@ if (!global.scroll_frozen)
     }
 }
 sc_now = floor(global.scroll_x);
+
+// Save even-screen checkpoint in {0, 2, 4, 6, 8} (scroll_x 0..2048; PRG $97BB)
+scr_idx = sc_now >> 8;
+cp_scr = min(scr_idx - (scr_idx & 1), global.CP_MAX_SCREEN);
+if (cp_scr > global.checkpoint_screen)
+{
+    global.checkpoint_screen = cp_scr;
+}
 
 // $0400 (1024): Stage 1 main BGM
 if (sc_prev < global.SC_STAGE1_BGM && sc_now >= global.SC_STAGE1_BGM)
@@ -121,6 +176,7 @@ if (global.boss_defeated && sc_prev < global.SC_POST_BOSS_BGM && sc_now >= globa
     scr_play_bgm(snd_bgm_stage_intro, true, global.LOOP_INTRO_S, global.LOOP_INTRO_E);
 }
 
-// 5. Update Vic Viper & keep intro+loop BGM / fade-outs running (even when frozen)
+// 6. Update Vic Viper, terrain collision & BGM loops/fade-outs
 scr_player_step();
+scr_collisions_step();
 scr_fx_step();

@@ -1,6 +1,6 @@
 /// scr_player_step()
-// Updates Vic Viper movement and vertical banking animation (PRG $9FFC-$A0C7).
-// (Death animation, Option trail, weapons, and shield are added in Steps 5-7.)
+// Updates Vic Viper movement, vertical banking, and death timer (PRG $9FFC-$A0C7, $C0FA).
+// (Option trail, weapons, and shield are added in Steps 6-7.)
 
 var pl, spd, mx, my;
 
@@ -10,6 +10,12 @@ if (!instance_exists(global.player_inst))
 }
 
 pl = global.player_inst;
+
+if (!pl.alive)
+{
+    pl.death_timer += 1;
+    exit;
+}
 
 // 1. Speed & independent X/Y movement (PRG $A00B: min(speed_lvl + 2, 16) * 0.5 px/f)
 //    No diagonal normalization — matches the NES ROM.
