@@ -9,8 +9,8 @@ No `.project.gmx` or `.gmx` files are included — create the project yourself i
 ## Stage 1 Roadmap
 
 - [x] **Step 1:** Project setup, `256×240` crisp viewport, and scrolling Stage 1 map (`bg_stage1_*` + foreground trees)
-- [ ] **Step 2 (current):** Bottom HUD bar (`y = 209..239`) & Pause (`Enter`)
-- [ ] **Step 3:** Audio & verified seamless looping (all 20 WAVs, 4 looping tracks, Stage 1 music transitions)
+- [x] **Step 2:** Bottom HUD bar (`y = 209..239`) & Pause (`Enter`)
+- [ ] **Step 3 (current):** Audio & verified seamless looping (4 looping tracks, pause chime, Stage 1 music transitions)
 - [ ] **Step 4:** Vic Viper player ship movement, banking, and thruster
 - [ ] **Step 5:** Terrain collision, death/respawn, checkpoints, and Game Over
 - [ ] **Step 6:** Player shooting, weapons (Normal / Double / Laser / Missile), and Options
@@ -22,39 +22,39 @@ No `.project.gmx` or `.gmx` files are included — create the project yourself i
 
 ---
 
-## Step 1 — Project Setup & Scrolling Stage 1 Map *(Done)*
+## Completed Steps (Summary)
 
-1. **Project & Graphics:** New GML project; in **Global Game Settings → Windows → Graphics**, uncheck **Interpolate colors between pixels** and ensure **Texture Page Size** ≥ `2048 × 2048`.
-2. **4 Backgrounds** (`assets/maps/stage1_playfield_chunks/`, **Tile Set** and **Transparent** unchecked): `bg_stage1_part0`, `bg_stage1_part1`, `bg_stage1_trees_part0`, `bg_stage1_trees_part1`.
-3. **2 Objects** (`<no sprite>`, Visible, not Solid/Persistent): `obj_game` (Depth `100`: `Create`, `Step`, `Draw`) and `obj_fg_trees` (Depth `-8`: `Create`, `Draw`).
-4. **1 Room:** `rm_stage1` (`256 × 240`, Speed `60`, black BG, View 0 enabled/visible `256 × 240` → Port `768 × 720`, one `obj_game` at `(0, 0)`).
+- **Step 1:** 4 backgrounds (`bg_stage1_part0/1`, `bg_stage1_trees_part0/1`), `obj_game` (`Create`, `Step`, `Draw`), `obj_fg_trees` (`Create`, `Draw`), room `rm_stage1` (`256×240`, Speed `60`, View 0 `256×240` → Port `768×720`, one `obj_game` at `(0, 0)`).
+- **Step 2:** 7 HUD sprites from `assets/sprites/hud/` (`spr_hud_gauge_blue`, `spr_hud_gauge_orange`, `spr_hud_life_icon`, `spr_hud_digits`, `spr_hud_1p`, `spr_hud_hi`, `spr_hud_gameover`, all origin `(0, 0)`, Remove Background unchecked), `scr_draw_hud`, and `obj_game` → `Draw GUI`.
 
 ---
 
-## Step 2 — Bottom HUD Bar & Pause
+## Step 3 — Audio & Verified Seamless Looping
 
-*(Only add/update the items below — leave the Step 1 backgrounds, `obj_fg_trees`, and `obj_game`'s `Create`/`Step`/`Draw` events untouched.)*
+*(Only add/update the items below — leave all Step 1–2 backgrounds, sprites, `scr_draw_hud`, `obj_fg_trees`, and `obj_game`'s `Create`/`Step`/`Draw`/`Draw GUI` events untouched.)*
 
-### 1. Import 7 HUD Sprites (`Sprites`)
+### 1. Import 5 Sounds (`Sounds`)
 
-Import all 7 PNGs from `assets/sprites/hud/`:
-- **Do NOT check "Remove Background"** — alpha is already baked in, and the gauge boxes contain opaque black lettering/borders.
-- **Origin:** Leave at default **`(0, 0)`** for all 7 sprites.
-- **For `*_stripN.png` files:** Drag onto **Sprites** (or **Edit Sprite → File → Create from Strip** with `Number of images = N`, `Images per row = N`, `Image width = W`, `Image height = H`, offsets `0`).
+Import these 5 WAVs from `assets/audio/` (44.1 kHz, 16-bit mono PCM; **exact case-sensitive names**):
+- In **Global Game Settings → General**, keep **Use New Audio Engine** enabled (default in GMS 1.4.1760).
+- On **each sound's properties**, set **Attributes → Uncompressed - Not Streamed**, **Mono**, **44100 Hz**, **16 Bit** (streaming/OGG can add seek delay at loop points).
+- The 3 intro+loop BGMs contain **intro + 1 full loop + 60 NES frames (~1.0 s) of loop-2 continuation** so `scr_fx_step()` wraps cleanly without cutting off a note or drifting. `snd_sfx_volcano_rumble` has no intro and loops natively across its trailing silence.
 
-| GMS Name | File | Frames | Frame Size (`W × H`) | Origin |
-| --- | --- | ---: | --- | --- |
-| `spr_hud_gauge_blue` | `assets/sprites/hud/spr_hud_gauge_blue_strip7.png` | 7 | `32 × 8` | `(0, 0)` |
-| `spr_hud_gauge_orange` | `assets/sprites/hud/spr_hud_gauge_orange_strip7.png` | 7 | `32 × 8` | `(0, 0)` |
-| `spr_hud_life_icon` | `assets/sprites/hud/spr_hud_life_icon.png` | 1 | `8 × 8` | `(0, 0)` |
-| `spr_hud_digits` | `assets/sprites/hud/spr_hud_digits_strip10.png` | 10 | `8 × 8` | `(0, 0)` |
-| `spr_hud_1p` | `assets/sprites/hud/spr_hud_1p.png` | 1 | `16 × 8` | `(0, 0)` |
-| `spr_hud_hi` | `assets/sprites/hud/spr_hud_hi.png` | 1 | `16 × 8` | `(0, 0)` |
-| `spr_hud_gameover` | `assets/sprites/hud/spr_hud_gameover.png` | 1 | `104 × 8` | `(0, 0)` |
+| GMS Name | File | Duration | Loops | Loop Start (s) | Loop End (s) |
+| --- | --- | ---: | --- | ---: | ---: |
+| `snd_bgm_stage_intro` | `assets/audio/bgm_stage_intro.wav` | 30.816 s | Yes (+60f tail) | `12.778957` | `29.817574` |
+| `snd_bgm_stage1` | `assets/audio/bgm_stage1.wav` | 28.952 s | Yes (+60f tail) | `7.188163` | `27.953968` |
+| `snd_bgm_boss` | `assets/audio/bgm_boss.wav` | 8.686 s | Yes (+60f tail) | `1.297868` | `7.687347` |
+| `snd_sfx_volcano_rumble` | `assets/audio/sfx_volcano_rumble.wav` | 2.496 s | Yes (native) | `0.000000` | `2.495896` |
+| `snd_sfx_pause` | `assets/audio/sfx_pause.wav` | 0.683 s | No | — | — |
 
-### 2. Add 1 New Script & Update 3 Scripts (`Scripts`)
+*(The other 15 one-shot WAVs in `assets/audio/` will be imported in the later steps that first use them — you don't need them yet.)*
 
-- **New:** `scr_draw_hud` (`gml/scripts/scr_draw_hud.gml`)
+### 2. Add 2 New Scripts & Update 3 Scripts (`Scripts`)
+
+- **New:**
+  - `scr_play_bgm` (`gml/scripts/scr_play_bgm.gml`)
+  - `scr_fx_step` (`gml/scripts/scr_fx_step.gml`)
 - **Replace contents:**
   - `scr_constants` (`gml/scripts/scr_constants.gml`)
   - `scr_init_game` (`gml/scripts/scr_init_game.gml`)
@@ -62,15 +62,16 @@ Import all 7 PNGs from `assets/sprites/hud/`:
 
 ### 3. Add 1 Event to `obj_game`
 
-- Open `obj_game` → **Add Event → Draw → Draw GUI** → **Execute a piece of code**, and paste `gml/objects/obj_game/Draw_GUI.gml`.
+- Open `obj_game` → **Add Event → Other → Game End** → **Execute a piece of code**, and paste `gml/objects/obj_game/Game_End.gml`.
 
-### Step 2 Test Checklist (press **F5**)
+### Step 3 Test Checklist (press **F5**)
 
-- Bottom black strip (`y = 209..239`) shows the crisp NES HUD:
-  - Top row (`y = 212`): 6 blue boxes — `SPEED UP`, `MISSILE`, `DOUBLE`, `LASER`, `OPTION`, `?` — centered cleanly.
-  - Bottom row (`y = 220`): blue life icon, `3`, `1P`, `0000000`, `HI`, `0050000`.
-- **Enter** freezes scrolling (NES *Gradius* displays no `PAUSED` text; the pause chime `$3B` is added in Step 3). Press **Enter** again to resume.
-- **1** *(temporary test key)* cycles the orange highlight box across all 6 slots and adds `+500` to `1P` score each press (verifies `spr_hud_gauge_orange` and `spr_hud_digits`).
-- **2** *(temporary test key)* toggles the `1P  GAME OVER` banner in place of the power-up bar (verifies `spr_hud_gameover`).
-- **F1** cycles 1×–4× and the HUD stays sharp and properly aligned at every scale.
-- **R** resets scroll, pause state, cursor, and score back to start (`HI` remains `0050000`).
+- *Challenger 1985* (`snd_bgm_stage_intro`) starts immediately on launch.
+- Press **3** *(temporary Step 3 helper — freezes scrolling and cycles tracks so you can listen to each loop as long as you want)*:
+  1. **1st press:** Stage 1 BGM (`snd_bgm_stage1`) — verify it loops seamlessly past `~28.0 s` back to `~7.2 s` (does **not** replay the opening intro).
+  2. **2nd press:** Boss BGM + Volcano Rumble (`snd_bgm_boss` + `snd_sfx_volcano_rumble`) — verify both loop cleanly (`snd_bgm_boss` wraps every `6.39 s` after its `1.30 s` rising intro; rumble repeats smoothly every `2.50 s` with zero click).
+  3. **3rd press:** Boss BGM solo (`snd_bgm_boss`) — listen to several loops of *Aircraft Carrier* alone; confirm the beat stays steady with no cut-off final note or missed downbeat.
+  4. **4th press:** Intro BGM (`snd_bgm_stage_intro`) — verify it loops cleanly past `~29.8 s` back to `~12.8 s` without restarting the intro arpeggio.
+- Press **Enter** while music (or boss + rumble) is playing: pauses both cleanly and plays the pause chime; press **Enter** again to resume from the exact same spot.
+- Press **R** to reset back to scrolling from `0` (even while paused — verify no duplicate/stuck audio).
+- Hold **Tab** to scroll across the stage and confirm automatic transitions: Intro → Stage 1 (`1024`) → Boss + Rumble (`3072`) → Rumble stops (`3328`) → Intro returns (`3359`).
