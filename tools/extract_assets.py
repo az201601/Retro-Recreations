@@ -65,8 +65,8 @@ STAGE1_SPR_PALS = [
 # Audio table: (filename_stem, hex_id, kind, loop_hint, notes)
 AUDIO_SPECS = [
     ("bgm_game_start",     0x90, "bgm_oneshot", False, "Game start jingle (3ch: $10-$12, PRG $813B)"),
-    ("bgm_stage_intro",    0x93, "bgm_loop",    True,  "Challenger 1985 — intro screens $00-$03 & post-boss $0D1F-$0DFF (3ch: $13-$15)"),
-    ("bgm_stage1",         0x96, "bgm_loop",    True,  "Beginning of the History — Stage 1 screens $04-$0B (3ch: $16-$18)"),
+    ("bgm_stage_intro",    0x93, "bgm_loop",    True,  "Beginning of the History — intro screens $00-$03 & post-boss $0D1F-$0DFF (3ch: $13-$15)"),
+    ("bgm_stage1",         0x96, "bgm_loop",    True,  "Challenger 1985 — Stage 1 screens $04-$0B (3ch: $16-$18)"),
     ("bgm_boss",           0xA5, "bgm_loop",    True,  "Aircraft Carrier — volcano $0C & Big Core $0D (3ch: $25-$27; 78f intro + 384f loop = 462f at PRG $FD6B-$FDE7)"),
     ("bgm_game_over",      0xAF, "bgm_oneshot", False, "Game Over jingle (3ch: $2F-$31, PRG $981E)"),
     ("sfx_shot",           0x01, "sfx",         False, "Normal / Double shot fire (PRG $A0E6)"),

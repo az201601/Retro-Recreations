@@ -66,7 +66,7 @@ Import these 5 WAVs from `assets/audio/` (44.1 kHz, 16-bit mono PCM; **exact cas
 
 ### Step 3 Test Checklist (press **F5**)
 
-- *Challenger 1985* (`snd_bgm_stage_intro`) starts immediately on launch.
+- *Beginning of the History* (`snd_bgm_stage_intro`) starts immediately on launch.
 - Press **3** *(temporary Step 3 helper — freezes scrolling and cycles tracks so you can listen to each loop as long as you want)*:
   1. **1st press:** Stage 1 BGM (`snd_bgm_stage1`) — verify it loops seamlessly past `~28.0 s` back to `~7.2 s` (does **not** replay the opening intro).
   2. **2nd press:** Boss BGM + Volcano Rumble (`snd_bgm_boss` + `snd_sfx_volcano_rumble`) — verify both loop cleanly (`snd_bgm_boss` wraps every `6.39 s` after its `1.30 s` rising intro; rumble repeats smoothly every `2.50 s` with zero click).
@@ -74,4 +74,4 @@ Import these 5 WAVs from `assets/audio/` (44.1 kHz, 16-bit mono PCM; **exact cas
   4. **4th press:** Intro BGM (`snd_bgm_stage_intro`) — verify it loops cleanly past `~29.8 s` back to `~12.8 s` without restarting the intro arpeggio.
 - Press **Enter** while music (or boss + rumble) is playing: pauses both cleanly and plays the pause chime; press **Enter** again to resume from the exact same spot.
 - Press **R** to reset back to scrolling from `0` (even while paused — verify no duplicate/stuck audio).
-- Hold **Tab** to scroll across the stage and confirm automatic transitions: Intro → Stage 1 (`1024`) → Boss + Rumble (`3072`) → Rumble stops (`3328`) → Intro returns (`3359`).
+- Hold **Tab** to scroll across the stage and confirm automatic transitions: Intro (`$93`) → fades out (`768` as terrain enters from the right) → Stage 1 *Challenger 1985* (`1024`, once terrain fills the screen) → fades out (`2816`) → Boss + Rumble (`3072`) → Rumble stops (`3328`) → Intro returns (`3359`).
