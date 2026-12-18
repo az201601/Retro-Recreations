@@ -10,8 +10,8 @@ No `.project.gmx` or `.gmx` files are included — create the project yourself i
 
 - [x] **Step 1:** Project setup, `256×240` crisp viewport, and scrolling Stage 1 map (`bg_stage1_*` + foreground trees)
 - [x] **Step 2:** Bottom HUD bar (`y = 209..239`) & Pause (`Enter`)
-- [ ] **Step 3 (current):** Audio & verified seamless looping (4 looping tracks, pause chime, Stage 1 music transitions)
-- [ ] **Step 4:** Vic Viper player ship movement, banking, and thruster
+- [x] **Step 3:** Audio & verified seamless looping (4 looping tracks, ROM fade-outs, pause chime, Stage 1 music transitions)
+- [ ] **Step 4 (current):** Vic Viper player ship movement, banking, and thruster
 - [ ] **Step 5:** Terrain collision, death/respawn, checkpoints, and Game Over
 - [ ] **Step 6:** Player shooting, weapons (Normal / Double / Laser / Missile), and Options
 - [ ] **Step 7:** Power-up capsules, power-up gauge, Shield (`?`), and Konami code
@@ -26,52 +26,55 @@ No `.project.gmx` or `.gmx` files are included — create the project yourself i
 
 - **Step 1:** 4 backgrounds (`bg_stage1_part0/1`, `bg_stage1_trees_part0/1`), `obj_game` (`Create`, `Step`, `Draw`), `obj_fg_trees` (`Create`, `Draw`), room `rm_stage1` (`256×240`, Speed `60`, View 0 `256×240` → Port `768×720`, one `obj_game` at `(0, 0)`).
 - **Step 2:** 7 HUD sprites from `assets/sprites/hud/` (`spr_hud_gauge_blue`, `spr_hud_gauge_orange`, `spr_hud_life_icon`, `spr_hud_digits`, `spr_hud_1p`, `spr_hud_hi`, `spr_hud_gameover`, all origin `(0, 0)`, Remove Background unchecked), `scr_draw_hud`, and `obj_game` → `Draw GUI`.
+- **Step 3:** 5 sounds from `assets/audio/` (`snd_bgm_stage_intro`, `snd_bgm_stage1`, `snd_bgm_boss`, `snd_sfx_volcano_rumble`, `snd_sfx_pause` — **Uncompressed - Not Streamed**, Mono, 44100 Hz, 16 Bit, New Audio Engine), `scr_play_bgm`, `scr_fx_step`, and `obj_game` → `Other → Game End`.
 
 ---
 
-## Step 3 — Audio & Verified Seamless Looping
+## Step 4 — Vic Viper Movement, Banking & Thruster
 
-*(Only add/update the items below — leave all Step 1–2 backgrounds, sprites, `scr_draw_hud`, `obj_fg_trees`, and `obj_game`'s `Create`/`Step`/`Draw`/`Draw GUI` events untouched.)*
+*(Only add/update the items below — leave all Step 1–3 backgrounds, HUD sprites, sounds, `scr_draw_hud`, `scr_play_bgm`, `scr_fx_step`, `obj_fg_trees`, and `obj_game`'s `Step`/`Draw`/`Draw GUI`/`Game End` events untouched.)*
 
-### 1. Import 5 Sounds (`Sounds`)
+### 1. Import 1 Sprite (`Sprites`)
 
-Import these 5 WAVs from `assets/audio/` (44.1 kHz, 16-bit mono PCM; **exact case-sensitive names**):
-- In **Global Game Settings → General**, keep **Use New Audio Engine** enabled (default in GMS 1.4.1760).
-- On **each sound's properties**, set **Attributes → Uncompressed - Not Streamed**, **Mono**, **44100 Hz**, **16 Bit** (streaming/OGG can add seek delay at loop points).
-- The 3 intro+loop BGMs contain **intro + 1 full loop + 60 NES frames (~1.0 s) of loop-2 continuation** so `scr_fx_step()` wraps cleanly without cutting off a note or drifting. `snd_sfx_volcano_rumble` has no intro and loops natively across its trailing silence.
+Import this RGBA PNG strip from `assets/sprites/player/` (**exact case-sensitive name**, **Remove Background** unchecked):
+- In GMS 1.4, **Load Sprite** automatically splits `_strip3.png` into 3 subimages (or use **Edit Sprite → File → Create from Strip** with `Number of images = 3`, `Images per row = 3`, `Image width = 26`, `Image height = 13`).
+- The red/orange/white thruster flame (NES tile `$DF`, attr `$23`) is baked directly into all 3 frames from the ROM metasprites (`$01` = neutral, `$02` = bank down, `$03` = bank up).
+- Set Origin `X = 10, Y = 0` (also enforced automatically at startup by `scr_apply_sprite_offsets()`, so future sprites with negative offsets stay exact too).
 
-| GMS Name | File | Duration | Loops | Loop Start (s) | Loop End (s) |
-| --- | --- | ---: | --- | ---: | ---: |
-| `snd_bgm_stage_intro` | `assets/audio/bgm_stage_intro.wav` | 30.816 s | Yes (+60f tail) | `12.778957` | `29.817574` |
-| `snd_bgm_stage1` | `assets/audio/bgm_stage1.wav` | 28.952 s | Yes (+60f tail) | `7.188163` | `27.953968` |
-| `snd_bgm_boss` | `assets/audio/bgm_boss.wav` | 8.686 s | Yes (+60f tail) | `1.297868` | `7.687347` |
-| `snd_sfx_volcano_rumble` | `assets/audio/sfx_volcano_rumble.wav` | 2.496 s | Yes (native) | `0.000000` | `2.495896` |
-| `snd_sfx_pause` | `assets/audio/sfx_pause.wav` | 0.683 s | No | — | — |
+| GMS Name | File | Frames | Frame Size | Origin `(X, Y)` |
+| --- | --- | ---: | :---: | :---: |
+| `spr_vic_viper` | `assets/sprites/player/spr_vic_viper_strip3.png` | 3 | `26×13` | `(10, 0)` |
 
-*(The other 15 one-shot WAVs in `assets/audio/` will be imported in the later steps that first use them — you don't need them yet.)*
+### 2. Add 1 New Object (`Objects`)
 
-### 2. Add 2 New Scripts & Update 3 Scripts (`Scripts`)
+- Create **`obj_player`** (`Depth = 0`, `Visible = true`, `Solid = false`, `Persistent = false`). Assigning `Sprite = spr_vic_viper` is optional (its `Draw` event draws `bank_frame` manually).
+- **Do NOT place `obj_player` in `rm_stage1`** — `scr_init_game()` spawns it automatically at `(80, 96)`.
+- Add **2 events** (each using **Execute a piece of code**):
+  - **Create** ← `gml/objects/obj_player/Create.gml`
+  - **Draw** ← `gml/objects/obj_player/Draw.gml`
+
+### 3. Add 2 New Scripts & Replace 3 Scripts (`Scripts`)
 
 - **New:**
-  - `scr_play_bgm` (`gml/scripts/scr_play_bgm.gml`)
-  - `scr_fx_step` (`gml/scripts/scr_fx_step.gml`)
+  - `scr_apply_sprite_offsets` (`gml/scripts/scr_apply_sprite_offsets.gml`)
+  - `scr_player_step` (`gml/scripts/scr_player_step.gml`)
 - **Replace contents:**
   - `scr_constants` (`gml/scripts/scr_constants.gml`)
   - `scr_init_game` (`gml/scripts/scr_init_game.gml`)
   - `scr_game_step` (`gml/scripts/scr_game_step.gml`)
 
-### 3. Add 1 Event to `obj_game`
+### 4. Update 1 Event on `obj_game`
 
-- Open `obj_game` → **Add Event → Other → Game End** → **Execute a piece of code**, and paste `gml/objects/obj_game/Game_End.gml`.
+- Open `obj_game` → **Create** and replace its code with `gml/objects/obj_game/Create.gml` *(adds `scr_apply_sprite_offsets();` right after `scr_constants();`)*.
 
-### Step 3 Test Checklist (press **F5**)
+### Step 4 Test Checklist (press **F5**)
 
-- *Beginning of the History* (`snd_bgm_stage_intro`) starts immediately on launch.
-- Press **3** *(temporary Step 3 helper — freezes scrolling and cycles tracks so you can listen to each loop as long as you want)*:
-  1. **1st press:** Stage 1 BGM (`snd_bgm_stage1`) — verify it loops seamlessly past `~28.0 s` back to `~7.2 s` (does **not** replay the opening intro).
-  2. **2nd press:** Boss BGM + Volcano Rumble (`snd_bgm_boss` + `snd_sfx_volcano_rumble`) — verify both loop cleanly (`snd_bgm_boss` wraps every `6.39 s` after its `1.30 s` rising intro; rumble repeats smoothly every `2.50 s` with zero click).
-  3. **3rd press:** Boss BGM solo (`snd_bgm_boss`) — listen to several loops of *Aircraft Carrier* alone; confirm the beat stays steady with no cut-off final note or missed downbeat.
-  4. **4th press:** Intro BGM (`snd_bgm_stage_intro`) — verify it loops cleanly past `~29.8 s` back to `~12.8 s` without restarting the intro arpeggio.
-- Press **Enter** while music (or boss + rumble) is playing: pauses both cleanly and plays the pause chime; press **Enter** again to resume from the exact same spot.
-- Press **R** to reset back to scrolling from `0` (even while paused — verify no duplicate/stuck audio).
-- Hold **Tab** to scroll across the stage and confirm automatic transitions: Intro (`$93`) → fades out (`768` as terrain enters from the right) → Stage 1 *Challenger 1985* (`1024`, once terrain fills the screen) → fades out (`2816`) → Boss + Rumble (`3072`) → Rumble stops (`3328`) → Intro returns (`3359`).
+- Vic Viper spawns at `(80, 96)` with its red/orange/white rear thruster visible and crisp pixels (no blur or half-pixel shimmer).
+- Move with **Arrow keys** or **WASD** (8-way; X and Y move independently with no diagonal normalization, starting at `1.0 px/f`).
+- Hold **Up** or **Down**: after the 8-frame tilt delay, the ship banks up/down; releasing returns to level flight.
+- Confirm screen clamp bounds: stops cleanly inside the edges (`x ∈ [16, 240]`, `y ∈ [16, 192]`) and never overlaps the bottom HUD bar.
+- Once terrain appears (`scroll_x >= 1024`), fly down across the green foreground trees — Vic Viper should pass **behind** the green trees (`obj_player` depth `0` vs `obj_fg_trees` depth `-8`). *(Terrain collision is added in Step 5, so you can pass through rock for now.)*
+- Tap top-row **`4`** *(temporary Step 4 helper — replaces Step 3's `3` key and will be removed in Step 5)*: cycles `speed_lvl` `0..14` (`1.0` up to the ROM cap `8.0 px/f` in `0.5 px/f` steps, then wraps back to `1.0 px/f`).
+- Press **Enter** to pause/resume: ship freezes mid-flight/mid-bank and music pauses cleanly.
+- Press **R** to restart: ship returns to `(80, 96)` at `1.0 px/f` with intro music from `0`.
+- Hold **Tab** to scroll to the boss arena (`3328`): volcano rumble stops, scrolling freezes at the arena, you can still fly freely, and *Aircraft Carrier* (`snd_bgm_boss`) keeps looping seamlessly (`7.69 s → 1.30 s`) instead of switching back to the intro (it will stay held there until Big Core is added and defeated in Step 11).

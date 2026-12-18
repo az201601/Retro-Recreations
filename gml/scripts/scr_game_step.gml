@@ -1,5 +1,5 @@
 /// scr_game_step()
-// Master 60 Hz frame update driven by obj_game (Step 3: input, pause, scroll, audio).
+// Master 60 Hz frame update driven by obj_game (Step 4: input, pause, scroll, audio, player).
 
 var cur, spd, sc_prev, sc_now;
 
@@ -33,7 +33,7 @@ if (keyboard_check_pressed(ord("R")))
     exit;
 }
 
-// 3. Pause toggle on Start / Enter (freezes scroll, pauses BGM/rumble, plays $3B chime)
+// 3. Pause toggle on Start / Enter (freezes scroll/ship, pauses BGM/rumble, plays $3B chime)
 if ((global.in_press & 16) != 0)
 {
     global.paused = !global.paused;
@@ -56,39 +56,11 @@ if (global.paused)
 
 global.frame_count += 1;
 
-// Temporary Step 3 test helper (removed in Step 4):
-//   3 = freeze scroll & cycle music states to listen to every loop cleanly:
-//       Stage 1 ($96) -> Boss + Rumble ($A5+$0F) -> Boss solo ($A5) -> Intro ($93)
-if (keyboard_check_pressed(ord("3")))
+// Temporary Step 4 test helper (removed in Step 5):
+//   top-row 4 = cycle speed_lvl 0..14 (1.0..8.0 px/f in 0.5 px/f steps)
+if (keyboard_check_pressed(ord("4")))
 {
-    global.scroll_frozen = true;
-    if (global.rumble_inst != noone)
-    {
-        audio_stop_sound(global.rumble_inst);
-        global.rumble_inst = noone;
-    }
-    if (global.audio_test_idx == 0)
-    {
-        global.scroll_x = global.SC_STAGE1_BGM;
-        scr_play_bgm(snd_bgm_stage1, true, global.LOOP_S1_S, global.LOOP_S1_E);
-    }
-    else if (global.audio_test_idx == 1)
-    {
-        global.scroll_x = global.SC_VOLCANO_STOP;
-        scr_play_bgm(snd_bgm_boss, true, global.LOOP_BOSS_S, global.LOOP_BOSS_E);
-        global.rumble_inst = audio_play_sound(snd_sfx_volcano_rumble, 8, true);
-    }
-    else if (global.audio_test_idx == 2)
-    {
-        global.scroll_x = global.SC_BOSS_STOP;
-        scr_play_bgm(snd_bgm_boss, true, global.LOOP_BOSS_S, global.LOOP_BOSS_E);
-    }
-    else
-    {
-        global.scroll_x = 0;
-        scr_play_bgm(snd_bgm_stage_intro, true, global.LOOP_INTRO_S, global.LOOP_INTRO_E);
-    }
-    global.audio_test_idx = (global.audio_test_idx + 1) mod 4;
+    global.speed_lvl = (global.speed_lvl + 1) mod 15;
 }
 
 // 4. Advance Stage 1 playfield scroll & trigger ROM music milestones
@@ -100,7 +72,14 @@ if (!global.scroll_frozen)
     if (keyboard_check(vk_tab)) spd = 8.0;
 
     global.scroll_x += spd;
-    if (global.scroll_x >= global.SC_STAGE_END)
+
+    // Hold at the Big Core boss arena ($0D00) until Big Core is defeated (Step 11)
+    if (!global.boss_defeated && global.scroll_x >= global.SC_BOSS_STOP)
+    {
+        global.scroll_x = global.SC_BOSS_STOP;
+        global.scroll_frozen = true;
+    }
+    else if (global.scroll_x >= global.SC_STAGE_END)
     {
         global.scroll_x = global.SC_STAGE_END;
         global.scroll_frozen = true;
@@ -125,7 +104,8 @@ if (sc_prev < global.SC_VOLCANO_STOP && sc_now >= global.SC_VOLCANO_STOP)
     global.rumble_inst = audio_play_sound(snd_sfx_volcano_rumble, 8, true);
 }
 
-// $0D00 (3328): Stop volcano rumble on reaching Big Core arena (timer replaces this in Step 10)
+// $0D00 (3328): Stop volcano rumble on reaching Big Core arena; boss BGM keeps
+// looping seamlessly without restarting until Big Core is defeated (Step 11).
 if (sc_prev < global.SC_BOSS_STOP && sc_now >= global.SC_BOSS_STOP)
 {
     if (global.rumble_inst != noone)
@@ -135,11 +115,12 @@ if (sc_prev < global.SC_BOSS_STOP && sc_now >= global.SC_BOSS_STOP)
     }
 }
 
-// $0D1F (3359): Restart Beginning of the History after boss
-if (sc_prev < global.SC_POST_BOSS_BGM && sc_now >= global.SC_POST_BOSS_BGM)
+// $0D1F (3359): Restart Beginning of the History after Big Core is defeated
+if (global.boss_defeated && sc_prev < global.SC_POST_BOSS_BGM && sc_now >= global.SC_POST_BOSS_BGM)
 {
     scr_play_bgm(snd_bgm_stage_intro, true, global.LOOP_INTRO_S, global.LOOP_INTRO_E);
 }
 
-// 5. Keep intro+loop BGM wrapping seamlessly (even while scroll is frozen)
+// 5. Update Vic Viper & keep intro+loop BGM / fade-outs running (even when frozen)
+scr_player_step();
 scr_fx_step();

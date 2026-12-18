@@ -22,4 +22,5 @@ view_hport[0] = 720;
 window_set_size(768, 720);
 
 scr_constants();
+scr_apply_sprite_offsets();
 scr_init_game();
