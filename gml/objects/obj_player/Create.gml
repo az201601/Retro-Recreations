@@ -11,7 +11,13 @@ death_timer = 0;
 bank_frame = 0; // 0 = neutral, 1 = bank down, 2 = bank up
 tilt_dir = 0;
 tilt_timer = global.PL_TILT_FRAMES;
-opt_frame = 0;
+
+// Independent Option animation counters (PRG $A0C8-$A0DE: $0141,X ticks only once owned)
+opt_anim[0] = 0;
+opt_anim[1] = 0;
+opt_frame[0] = 0;
+opt_frame[1] = 0;
+shield_frame = 0;
 
 // Initialize 24-slot circular Option movement history at spawn position
 trail_head = 0;

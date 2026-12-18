@@ -1,7 +1,9 @@
 /// scr_game_step()
-// Master 60 Hz frame update driven by obj_game (Step 6: shooting, weapons, Options).
+// Master 60 Hz frame update driven by obj_game (Step 7: power-ups, capsules, Shield, Konami code).
 
-var cur, spd, sc_prev, sc_now, scr_idx, cp_scr;
+var cur, kp, spd, sc_prev_f, sc_prev, sc_now, scr_idx, cp_scr, cap;
+
+global.scroll_dx = 0;
 
 // 0. Cycle crisp integer window scale (1x / 2x / 3x / 4x)
 if (keyboard_check_pressed(vk_f1))
@@ -44,6 +46,7 @@ if ((global.in_press & 16) != 0)
     if (global.gstate != global.GS_DYING)
     {
         global.paused = !global.paused;
+        global.konami_idx = 0;
         if (global.paused)
         {
             audio_pause_all();
@@ -59,6 +62,34 @@ if ((global.in_press & 16) != 0)
 
 if (global.paused)
 {
+    // Konami code while paused (PRG $9AFF-$9B1A, $9765-$979C, $9C5E-$9C6C):
+    // U U D D L R L R B A (ignores Start bit 16; usable once per game + 1 per boss).
+    // Triggers silently like the NES ROM (HUD boxes & blue shield update immediately).
+    if (global.konami_uses >= 0)
+    {
+        kp = global.in_press & 239;
+        if (kp != 0)
+        {
+            if (kp == global.KONAMI[global.konami_idx])
+            {
+                global.konami_idx += 1;
+                if (global.konami_idx >= 10)
+                {
+                    global.konami_idx = 0;
+                    global.konami_uses -= 1;
+                    global.shield_hp = global.SHIELD_MAX_HP;
+                    global.has_missile = 1;
+                    global.speed_lvl = 1;
+                    global.options = global.OPT_MAX;
+                    scr_update_rank();
+                }
+            }
+            else
+            {
+                global.konami_idx = 0;
+            }
+        }
+    }
     exit;
 }
 
@@ -102,26 +133,33 @@ if (global.gstate == global.GS_GAMEOVER)
     exit;
 }
 
-// Temporary Step 6 test helpers (removed in Step 7 once capsules & gauge activation arrive):
-//   top-row 6 = cycle primary weapon (Normal -> Double -> Laser)
-//   top-row 7 = toggle Missile
-//   top-row 8 = cycle Options (0 -> 1 -> 2)
-if (keyboard_check_pressed(ord("6")))
+// Temporary Step 7 test helpers (removed in Step 8 once enemies drop capsules):
+//   top-row 6 = spawn power-up capsule ahead of ship (red 1..15, every 16th blue)
+//   top-row 7 = spawn a blue screen-clear capsule ahead of ship (does not bump counter)
+//   top-row 8 = simulate non-terrain hit (drains Shield HP 5->0, then kills Vic Viper)
+if (instance_exists(global.player_inst) && global.player_inst.alive)
 {
-    if (global.weapon == global.WPN_NORMAL) global.weapon = global.WPN_DOUBLE;
-    else if (global.weapon == global.WPN_DOUBLE) global.weapon = global.WPN_LASER;
-    else global.weapon = global.WPN_NORMAL;
-}
-if (keyboard_check_pressed(ord("7")))
-{
-    global.has_missile = 1 - global.has_missile;
-}
-if (keyboard_check_pressed(ord("8")))
-{
-    global.options = (global.options + 1) mod (global.OPT_MAX + 1);
+    if (keyboard_check_pressed(ord("6")))
+    {
+        scr_spawn_capsule(224, global.player_inst.y);
+    }
+    if (keyboard_check_pressed(ord("7")))
+    {
+        cap = instance_create(224, global.player_inst.y, obj_capsule);
+        cap.is_blue = true;
+        cap.anim_timer = 6;
+        cap.frame_idx = 0;
+        cap.depth = -14;
+    }
+    if (keyboard_check_pressed(ord("8")))
+    {
+        scr_kill_player(false);
+        if (global.gstate == global.GS_DYING) exit;
+    }
 }
 
 // 5. Advance Stage 1 playfield scroll, checkpoints & ROM music milestones
+sc_prev_f = global.scroll_x;
 sc_prev = floor(global.scroll_x);
 if (!global.scroll_frozen)
 {
@@ -143,6 +181,7 @@ if (!global.scroll_frozen)
         global.scroll_frozen = true;
     }
 }
+global.scroll_dx = global.scroll_x - sc_prev_f;
 sc_now = floor(global.scroll_x);
 
 // Save even-screen checkpoint in {0, 2, 4, 6, 8} (scroll_x 0..2048; PRG $97BB)
@@ -187,7 +226,9 @@ if (global.boss_defeated && sc_prev < global.SC_POST_BOSS_BGM && sc_now >= globa
     scr_play_bgm(snd_bgm_stage_intro, true, global.LOOP_INTRO_S, global.LOOP_INTRO_E);
 }
 
-// 6. Update Vic Viper, terrain collision & BGM loops/fade-outs
+// 6. Update Vic Viper, collisions, power-up activation, capsules/BGM & rank
 scr_player_step();
 scr_collisions_step();
+scr_powerup_activate();
 scr_fx_step();
+scr_update_rank();

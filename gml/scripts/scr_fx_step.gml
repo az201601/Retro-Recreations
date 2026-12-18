@@ -1,8 +1,31 @@
 /// scr_fx_step()
-// Maintains exact ROM intro+loop seamless looping and BGM fade-outs in GMS 1.4.1760.
-// (Capsules, explosions, and popups will be added in Steps 7-8.)
+// Advances power-up capsules, exact ROM intro+loop seamless BGM looping, and
+// BGM fade-outs in GMS 1.4.1760. (Explosions and popups are added in Step 8.)
 
-var pos, loop_len, new_pos, target_gain;
+var sc_dx, pos, loop_len, new_pos, target_gain;
+
+sc_dx = 0;
+if (!global.scroll_frozen)
+{
+    sc_dx = global.scroll_dx;
+}
+
+// Power-up capsules scroll left with the terrain (0.5 px/f normally, 0 when frozen),
+// cycle 3 frames at 6f/frame (PRG $ADF1), and despawn at x < 8 (PRG $AEF4).
+with (obj_capsule)
+{
+    x -= sc_dx;
+    anim_timer -= 1;
+    if (anim_timer <= 0)
+    {
+        anim_timer = 6;
+        frame_idx = (frame_idx + 1) mod 3;
+    }
+    if (x < 8)
+    {
+        instance_destroy();
+    }
+}
 
 // Each intro+loop WAV stores intro + 1 full loop + 60 NES frames (~1.0 s) of
 // authentic loop-2 audio past loop_end, so seeking once pos >= loop_end and

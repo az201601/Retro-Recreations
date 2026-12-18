@@ -12,3 +12,7 @@ sprite_set_offset(spr_double, -9, 0);
 sprite_set_offset(spr_laser, 0, -7);
 sprite_set_offset(spr_missile_fall, -1, 0);
 sprite_set_offset(spr_missile_ground, 0, -8);
+sprite_set_offset(spr_shield_blue, -15, 1);
+sprite_set_offset(spr_shield_red, -15, 1);
+sprite_set_offset(spr_capsule_red, 0, -1);
+sprite_set_offset(spr_capsule_blue, 0, -1);

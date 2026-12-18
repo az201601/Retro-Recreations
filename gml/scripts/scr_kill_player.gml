@@ -1,13 +1,22 @@
 /// scr_kill_player(ignore_shield)
-// Triggers Vic Viper's 120-frame death sequence (PRG $C1B8-$C1F5).
+// Absorbs a hit on the front Shield (when active and !ignore_shield) or triggers
+// Vic Viper's 120-frame death sequence (PRG $C1BD, $C1E0, $C247).
 // Terrain collisions pass ignore_shield = true (terrain bypasses shield in Gradius).
-// (Shield damage absorption is added in Step 7 when Shield & snd_sfx_metal_hit arrive.)
+// Note: NO post-hit invulnerability frames on Shield; in the NES ROM, bullet absorbs
+// are silent (enemy body hits trigger the enemy's explosion SFX in Step 8, and
+// snd_sfx_metal_hit $05 is reserved for player shots hitting armored hulls).
 
 var ignore_shield;
 ignore_shield = argument0;
 
 if (!instance_exists(global.player_inst) || !global.player_inst.alive)
 {
+    exit;
+}
+
+if (!ignore_shield && global.shield_hp > 0)
+{
+    global.shield_hp -= 1;
     exit;
 }
 

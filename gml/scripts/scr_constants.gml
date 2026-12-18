@@ -1,7 +1,8 @@
 /// scr_constants()
 // Initializes global ROM-verified constants for NES Gradius (USA) Stage 1.
 // Uses global.* fields instead of #macro / enum for strict GMS 1.4.1760 compatibility.
-// Currently populated through Step 6 (viewport, scroll, HUD, pause, audio, player, collision, weapons).
+// Currently populated through Step 7 (viewport, scroll, HUD, pause, audio, player,
+// collision, weapons, power-ups, shield, and Konami code).
 
 // Viewport & layout (native 256x240 NTSC PPU, sprite-0 HUD split at y = 209)
 global.SCREEN_W = 256;
@@ -37,15 +38,17 @@ global.PL_TILT_FRAMES = 8;          // $A0BA: frames before banking up/down
 global.DEATH_DELAY = 120;           // $C1E0 ($78): frames before respawn / Game Over
 global.GAMEOVER_DELAY = 120;        // $9823 ($78): Game Over timer
 
-// HUD, score, lives & power-up slot constants (PRG $8052, $82FA, $8498, $89D5)
-global.START_LIVES = 3;      // Displays 3,2,1,0; game over when dying at 0
-global.MAX_SCORE = 9999990;  // 7 digits with trailing zero
-global.OPT_MAX = 2;          // Max Options on NES Gradius
-global.OPT_TRAIL_LEN = 24;   // $A08C ($18): circular movement history slots
-global.OPT_TRAIL_GAP = 11;   // $A2AA ($0B): movement frames behind previous emitter
-global.AUTOFIRE_NORMAL = 20; // $9B5E ($14): frames between held-A shots
-global.AUTOFIRE_RAPID = 4;   // $8958: secret red-capsule wrap rapid-fire delay
-global.PSHOT_MAX = 9;        // 3 emitters x (slot A, slot B, missile)
+// HUD, score, lives & power-up slot constants (PRG $8052, $82FA, $8300, $8498, $899B, $89D5)
+global.START_LIVES = 3;         // Displays 3,2,1,0; game over when dying at 0
+global.EXTRA_LIFE_STEP = 100000;// $84D3 / $8300: 1UP every 100,000 pts
+global.MAX_SCORE = 9999990;     // 7 digits with trailing zero
+global.OPT_MAX = 2;             // Max Options on NES Gradius
+global.OPT_TRAIL_LEN = 24;      // $A08C ($18): circular movement history slots
+global.OPT_TRAIL_GAP = 11;      // $A2AA ($0B): movement frames behind previous emitter
+global.SHIELD_MAX_HP = 5;       // $899B: ? Shield absorbs 5 hits (blue 2..5, red 1)
+global.AUTOFIRE_NORMAL = 20;    // $9B5E ($14): frames between held-A shots
+global.AUTOFIRE_RAPID = 4;      // $8958: secret red-capsule wrap rapid-fire delay
+global.PSHOT_MAX = 9;           // 3 emitters x (slot A, slot B, missile)
 
 // Primary weapon modes ($44)
 global.WPN_NORMAL = 0;
@@ -57,6 +60,11 @@ global.SHOT_NORMAL = 0;
 global.SHOT_LASER = 1;
 global.SHOT_DOUBLE = 2;
 global.SHOT_MISSILE = 3;
+
+// Konami code sequence while paused: U U D D L R L R B A (PRG $9793)
+global.KONAMI[0] = 8;  global.KONAMI[1] = 8;  global.KONAMI[2] = 4;  global.KONAMI[3] = 4;
+global.KONAMI[4] = 2;  global.KONAMI[5] = 1;  global.KONAMI[6] = 2;  global.KONAMI[7] = 1;
+global.KONAMI[8] = 64; global.KONAMI[9] = 128;
 
 // Audio loop metadata (seconds, anchored to first $ED02 sounding frame at 44.1 kHz).
 // Intro+loop BGMs ($93, $96, $A5) include 60 NES frames (~1.0 s) of authentic loop-2
