@@ -14,67 +14,80 @@
       "rms_i16": 3051.6,
       "notes": "Game start jingle (3ch: $10-$12, PRG $813B)",
       "loops": false,
-      "nes_stop_frame": 50
+      "nes_stop_frame": 50,
+      "sound_frames_nes": 49
     },
     {
       "gms_name": "snd_bgm_stage_intro",
       "file": "assets/audio/bgm_stage_intro.wav",
       "rom_id": "$93",
       "kind": "bgm_loop",
-      "samples": 1315688,
-      "duration_s": 29.8342,
+      "samples": 1358982,
+      "duration_s": 30.8159,
       "peak_i16": 13901,
-      "rms_i16": 3128.9,
+      "rms_i16": 3128.1,
       "notes": "Challenger 1985 \u2014 intro screens $00-$03 & post-boss $0D1F-$0DFF (3ch: $13-$15)",
       "loops": true,
-      "loop_start_frame_nes": 769,
-      "loop_end_frame_nes": 1793,
+      "native_loop": false,
+      "sound_start_frame_nes": 1,
+      "loop_start_frame_nes": 768,
+      "loop_end_frame_nes": 1792,
       "loop_length_frames_nes": 1024,
-      "loop_start_sample": 564286,
-      "loop_end_sample": 1315688,
-      "loop_start_s": 12.795601,
-      "loop_end_s": 29.834195,
-      "loop_seam_correlation": 0.4744
+      "overhang_frames_nes": 60,
+      "loop_start_sample": 563552,
+      "loop_end_sample": 1314955,
+      "overhang_samples": 44027,
+      "loop_start_s": 12.778957,
+      "loop_end_s": 29.817574,
+      "loop_seam_correlation": 0.4834
     },
     {
       "gms_name": "snd_bgm_stage1",
       "file": "assets/audio/bgm_stage1.wav",
       "rom_id": "$96",
       "kind": "bgm_loop",
-      "samples": 1233504,
-      "duration_s": 27.9706,
+      "samples": 1276797,
+      "duration_s": 28.9523,
       "peak_i16": 11962,
-      "rms_i16": 2793.7,
+      "rms_i16": 2786.5,
       "notes": "Beginning of the History \u2014 Stage 1 screens $04-$0B (3ch: $16-$18)",
       "loops": true,
-      "loop_start_frame_nes": 433,
-      "loop_end_frame_nes": 1681,
+      "native_loop": false,
+      "sound_start_frame_nes": 1,
+      "loop_start_frame_nes": 432,
+      "loop_end_frame_nes": 1680,
       "loop_length_frames_nes": 1248,
-      "loop_start_sample": 317732,
-      "loop_end_sample": 1233504,
-      "loop_start_s": 7.204807,
-      "loop_end_s": 27.970612,
-      "loop_seam_correlation": -0.1409
+      "overhang_frames_nes": 60,
+      "loop_start_sample": 316998,
+      "loop_end_sample": 1232770,
+      "overhang_samples": 44027,
+      "loop_start_s": 7.188163,
+      "loop_end_s": 27.953968,
+      "loop_seam_correlation": 0.0909
     },
     {
       "gms_name": "snd_bgm_boss",
       "file": "assets/audio/bgm_boss.wav",
       "rom_id": "$A5",
       "kind": "bgm_loop",
-      "samples": 339729,
-      "duration_s": 7.7036,
+      "samples": 383039,
+      "duration_s": 8.6857,
       "peak_i16": 12428,
-      "rms_i16": 3048.4,
-      "notes": "Aircraft Carrier \u2014 volcano $0C & Big Core $0D (3ch: $25-$27)",
+      "rms_i16": 3054.4,
+      "notes": "Aircraft Carrier \u2014 volcano $0C & Big Core $0D (3ch: $25-$27; 78f intro + 384f loop = 462f at PRG $FD6B-$FDE7)",
       "loops": true,
-      "loop_start_frame_nes": 79,
-      "loop_end_frame_nes": 463,
+      "native_loop": false,
+      "sound_start_frame_nes": 1,
+      "loop_start_frame_nes": 78,
+      "loop_end_frame_nes": 462,
       "loop_length_frames_nes": 384,
-      "loop_start_sample": 57970,
-      "loop_end_sample": 339729,
-      "loop_start_s": 1.314512,
-      "loop_end_s": 7.703605,
-      "loop_seam_correlation": 0.838
+      "overhang_frames_nes": 60,
+      "loop_start_sample": 57236,
+      "loop_end_sample": 339012,
+      "overhang_samples": 44027,
+      "loop_start_s": 1.297868,
+      "loop_end_s": 7.687347,
+      "loop_seam_correlation": 0.5754
     },
     {
       "gms_name": "snd_bgm_game_over",
@@ -87,7 +100,8 @@
       "rms_i16": 3189.8,
       "notes": "Game Over jingle (3ch: $2F-$31, PRG $981E)",
       "loops": false,
-      "nes_stop_frame": 277
+      "nes_stop_frame": 277,
+      "sound_frames_nes": 276
     },
     {
       "gms_name": "snd_sfx_shot",
@@ -100,7 +114,8 @@
       "rms_i16": 1189.2,
       "notes": "Normal / Double shot fire (PRG $A0E6)",
       "loops": false,
-      "nes_stop_frame": 16
+      "nes_stop_frame": 16,
+      "sound_frames_nes": 15
     },
     {
       "gms_name": "snd_sfx_laser",
@@ -113,7 +128,8 @@
       "rms_i16": 1792.9,
       "notes": "Laser beam fire (PRG $A0E7)",
       "loops": false,
-      "nes_stop_frame": 21
+      "nes_stop_frame": 21,
+      "sound_frames_nes": 20
     },
     {
       "gms_name": "snd_sfx_metal_hit",
@@ -126,7 +142,8 @@
       "rms_i16": 1263.1,
       "notes": "Shot hits armored hull / invulnerable Big Core (PRG $C06B)",
       "loops": false,
-      "nes_stop_frame": 7
+      "nes_stop_frame": 7,
+      "sound_frames_nes": 6
     },
     {
       "gms_name": "snd_sfx_enemy_explode",
@@ -137,9 +154,10 @@
       "duration_s": 0.4581,
       "peak_i16": 5682,
       "rms_i16": 2023.4,
-      "notes": "Standard enemy explosion (Fan/Garun/Rugal/Jumper/Turret/Rush, PRG $BE6E)",
+      "notes": "Standard enemy explosion (Fan/Garun/Rugal/Jumper/Rush, PRG $BE6E)",
       "loops": false,
-      "nes_stop_frame": 16
+      "nes_stop_frame": 16,
+      "sound_frames_nes": 15
     },
     {
       "gms_name": "snd_sfx_ducker_explode",
@@ -150,9 +168,10 @@
       "duration_s": 0.4594,
       "peak_i16": 5751,
       "rms_i16": 1488.3,
-      "notes": "Ducker & Big Core barrier explosion (PRG $BE6E / $B94A)",
+      "notes": "Ducker, Turret (Dee-01), & Big Core barrier explosion (PRG $BE6E / $B94A)",
       "loops": false,
-      "nes_stop_frame": 20
+      "nes_stop_frame": 20,
+      "sound_frames_nes": 19
     },
     {
       "gms_name": "snd_sfx_rock_explode",
@@ -165,7 +184,8 @@
       "rms_i16": 1431.1,
       "notes": "Volcano rock explosion (PRG $BE6E / $BFB4)",
       "loops": false,
-      "nes_stop_frame": 16
+      "nes_stop_frame": 16,
+      "sound_frames_nes": 15
     },
     {
       "gms_name": "snd_sfx_hatch_explode",
@@ -178,7 +198,8 @@
       "rms_i16": 1686.5,
       "notes": "Hatch destroyed explosion (PRG $AF80)",
       "loops": false,
-      "nes_stop_frame": 15
+      "nes_stop_frame": 15,
+      "sound_frames_nes": 14
     },
     {
       "gms_name": "snd_sfx_capsule_blue",
@@ -191,7 +212,8 @@
       "rms_i16": 1205.5,
       "notes": "Blue capsule screen-clear pickup (PRG $C18F)",
       "loops": false,
-      "nes_stop_frame": 56
+      "nes_stop_frame": 56,
+      "sound_frames_nes": 55
     },
     {
       "gms_name": "snd_sfx_capsule_red",
@@ -204,7 +226,8 @@
       "rms_i16": 1635.3,
       "notes": "Red power-up capsule pickup (PRG $896C)",
       "loops": false,
-      "nes_stop_frame": 31
+      "nes_stop_frame": 31,
+      "sound_frames_nes": 30
     },
     {
       "gms_name": "snd_sfx_powerup",
@@ -217,27 +240,32 @@
       "rms_i16": 1419.5,
       "notes": "Power-up activation (PRG $89A7 / $89DD)",
       "loops": false,
-      "nes_stop_frame": 43
+      "nes_stop_frame": 43,
+      "sound_frames_nes": 42
     },
     {
       "gms_name": "snd_sfx_volcano_rumble",
       "file": "assets/audio/sfx_volcano_rumble.wav",
       "rom_id": "$0F",
       "kind": "sfx_loop",
-      "samples": 110803,
-      "duration_s": 2.5125,
-      "peak_i16": 4923,
-      "rms_i16": 1269.3,
+      "samples": 110069,
+      "duration_s": 2.4959,
+      "peak_i16": 4791,
+      "rms_i16": 1257.4,
       "notes": "Twin volcano eruption rumble, stopped via $3F (PRG $C48A / $9A06)",
       "loops": true,
-      "loop_start_frame_nes": 1,
-      "loop_end_frame_nes": 151,
+      "native_loop": true,
+      "sound_start_frame_nes": 1,
+      "loop_start_frame_nes": 0,
+      "loop_end_frame_nes": 150,
       "loop_length_frames_nes": 150,
-      "loop_start_sample": 734,
-      "loop_end_sample": 110803,
-      "loop_start_s": 0.016644,
-      "loop_end_s": 2.51254,
-      "loop_seam_correlation": -0.1212
+      "overhang_frames_nes": 0,
+      "loop_start_sample": 0,
+      "loop_end_sample": 110069,
+      "overhang_samples": 0,
+      "loop_start_s": 0.0,
+      "loop_end_s": 2.495896,
+      "loop_seam_correlation": 0.1176
     },
     {
       "gms_name": "snd_sfx_bonus_1up",
@@ -250,7 +278,8 @@
       "rms_i16": 1473.3,
       "notes": "1UP / hidden 5000 bonus jingle (PRG $84F2 / $C166)",
       "loops": false,
-      "nes_stop_frame": 71
+      "nes_stop_frame": 71,
+      "sound_frames_nes": 70
     },
     {
       "gms_name": "snd_sfx_pause",
@@ -263,7 +292,8 @@
       "rms_i16": 1845.8,
       "notes": "Pause toggle chime (PRG $9AFA)",
       "loops": false,
-      "nes_stop_frame": 32
+      "nes_stop_frame": 32,
+      "sound_frames_nes": 31
     },
     {
       "gms_name": "snd_sfx_boss_explode",
@@ -276,7 +306,8 @@
       "rms_i16": 3082.8,
       "notes": "Big Core boss destroyed (3ch: $2C-$2E, PRG $B983)",
       "loops": false,
-      "nes_stop_frame": 64
+      "nes_stop_frame": 64,
+      "sound_frames_nes": 63
     },
     {
       "gms_name": "snd_sfx_player_death",
@@ -289,7 +320,8 @@
       "rms_i16": 2482.9,
       "notes": "Vic Viper destroyed (4ch: $37-$3A, PRG $C1F5)",
       "loops": false,
-      "nes_stop_frame": 117
+      "nes_stop_frame": 117,
+      "sound_frames_nes": 116
     }
   ]
 }

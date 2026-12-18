@@ -44,8 +44,22 @@ local trigger_fc = emu.framecount()
 arm(snd_id)
 
 local seen = {}
-local start_f, stop_f, loop_s, loop_e
+local cur_f = -1
+local start_f, sound_start_f, stop_f, loop_s, loop_e
+
+-- Record the exact first frame where $ED02 ticks an already-active channel.
+-- Because $80BE runs after $ED02 on the trigger frame (start_f = 0), $EC1E only
+-- writes silent init registers on frame 0 and audio actually begins on frame 1.
+memory.registerexec(0xED02, function()
+    if cur_f >= 0 and not sound_start_f then
+        local active = (memory.readbyte(0xB2) ~= 0) or (memory.readbyte(0xC3) ~= 0)
+                    or (memory.readbyte(0xD4) ~= 0) or (memory.readbyte(0xE5) ~= 0)
+        if active then sound_start_f = cur_f end
+    end
+end)
+
 for f = 0, max_frames do
+    cur_f = f
     emu.frameadvance()
     local active = (memory.readbyte(0xB2) ~= 0) or (memory.readbyte(0xC3) ~= 0)
                 or (memory.readbyte(0xD4) ~= 0) or (memory.readbyte(0xE5) ~= 0)
@@ -61,6 +75,6 @@ for f = 0, max_frames do
     end
 end
 
-print(string.format("PLAY_OK id=%02X trig=%d start=%s stop=%s loop_s=%s loop_e=%s",
-    snd_id, trigger_fc, tostring(start_f), tostring(stop_f), tostring(loop_s), tostring(loop_e)))
+print(string.format("PLAY_OK id=%02X trig=%d start=%s sound_start=%s stop=%s loop_s=%s loop_e=%s",
+    snd_id, trigger_fc, tostring(start_f), tostring(sound_start_f), tostring(stop_f), tostring(loop_s), tostring(loop_e)))
 emu.exit()

@@ -1,4 +1,4 @@
-/// obj_game — Create Event (set object Depth = 100 in GMS 1.4, Visible = true)
+/// obj_game — Create Event (Depth = 100, Visible = true)
 // Place one instance of obj_game in rm_stage1 (256x240, room_speed = 60).
 
 depth = 100;
@@ -21,7 +21,5 @@ view_wport[0] = 768;
 view_hport[0] = 720;
 window_set_size(768, 720);
 
-// Initialize constants, ROM sprite origins, and Stage 1 state
 scr_constants();
-scr_apply_sprite_offsets();
 scr_init_game();

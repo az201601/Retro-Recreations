@@ -128,7 +128,7 @@ All numbers, tables, hitboxes, timings, palettes, and audio loop points below we
   - Tracks player Y (`y ∈ [24, 168]`) at `BC_VY[rank]`: `[1.0, 1.125, 1.25, 1.375, 1.5, 1.625, 1.75, 1.9375, 2.0]`.
   - Fires 4 horizontal lasers (`dx = 8, -8, -8, 8`, `dy = -15, -2, 10, 23`) every `BC_FIRE[rank]` (`[90, 80, 70, 60, 50, 40, 35, 35, 35]`f) at speed `BC_LSPD[rank]` (`[2.75..4.5]` step `0.25`).
   - Core phases: `0` red invulnerable, `1..4` cyan vulnerable, `5` red warning (vulnerable), `6` self-destruct (`0` pts).
-  - Damage table `$B8EF`: 6 barrier metasprite states (`dmg = 0..5`). Hits `1..5` award `+500` pts + `snd_sfx_enemy_explode` (`$08`); `dmg ≥ 6` destroys Big Core for `+10,000` pts + `snd_sfx_boss_explode` (`$AC`) and increments `konami_uses`. (Missile deals `2` dmg to the core because `size_idx = 3 ≠ 0`.)
+  - Damage table `$B8EF`: 6 barrier metasprite states (`dmg = 0..5`). Hits `1..5` award `+500` pts + `snd_sfx_ducker_explode` (`$08`); `dmg ≥ 6` destroys Big Core for `+10,000` pts + `snd_sfx_boss_explode` (`$AC`) and increments `konami_uses`. (Missile deals `2` dmg to the core because `size_idx = 3 ≠ 0`.)
 
 ---
 
@@ -138,9 +138,9 @@ All numbers, tables, hitboxes, timings, palettes, and audio loop points below we
   - `assets/palette/fceux_default.pal` (192 bytes)
   - `stage1_playfield.png` (`3840 × 209`) and GMS 1.4-safe chunks (`2048 × 209` + `1792 × 209`)
   - **0-pixel mismatch** across all 6 live FCEUX reference screenshots (`$0080`, `$0400`, `$0600`, `$0900`, `$0C00`, `$0D00` — **311,744 / 311,744** unoccluded pixels exact after masking 2-frame OAM sprite bounds)
-  - All 52 RGBA sprite strips, 7 tileset PNGs, and 20 44.1 kHz 16-bit mono PCM WAVs (7.11 MB total, zero clipping; loop points measured from Konami sound-driver state trace `$B0–$F3`; tracks `$93`, `$96`, `$0F` use exact NTSC cycle length + 32-sample de-click crossfade where free-running channel phases differ)
+  - All 52 RGBA sprite strips, 7 tileset PNGs, and 20 44.1 kHz 16-bit mono PCM WAVs (7.36 MB total, zero clipping; loop points anchored to the first `$ED02` sounding frame via Konami sound-driver RAM trace `$B0–$F3` with exact integer NES-frame NTSC cycle lengths; intro+loop BGMs `$93`/`$96`/`$A5` include 60 NES frames / ~1.0 s of authentic loop-2 continuation past `loop_end` for overshoot-preserving GMS 1.4 seeking; `$0F` has no intro and loops natively across its trailing silence)
 - Re-run anytime with:
   ```bash
-  python3 tools/extract_assets.py   # or --skip-map / --skip-audio
+  python3 tools/extract_assets.py   # or --audio-only / --skip-map / --skip-audio
   python3 tools/verify_extract.py
   ```
