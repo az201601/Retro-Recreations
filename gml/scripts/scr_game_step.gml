@@ -1,7 +1,7 @@
 /// scr_game_step()
-// Master 60 Hz frame update driven by obj_game (Step 2: input, pause, HUD test, scroll).
+// Master 60 Hz frame update driven by obj_game (Step 3: input, pause, scroll, audio).
 
-var cur, spd;
+var cur, spd, sc_prev, sc_now;
 
 // 0. Cycle crisp integer window scale (1x / 2x / 3x / 4x)
 if (keyboard_check_pressed(vk_f1))
@@ -33,10 +33,19 @@ if (keyboard_check_pressed(ord("R")))
     exit;
 }
 
-// 3. Pause toggle on Start / Enter (NES Gradius freezes silently until Step 3 adds $3B SFX)
+// 3. Pause toggle on Start / Enter (freezes scroll, pauses BGM/rumble, plays $3B chime)
 if ((global.in_press & 16) != 0)
 {
     global.paused = !global.paused;
+    if (global.paused)
+    {
+        audio_pause_all();
+        audio_play_sound(snd_sfx_pause, 10, false);
+    }
+    else
+    {
+        audio_resume_all();
+    }
     exit;
 }
 
@@ -47,25 +56,47 @@ if (global.paused)
 
 global.frame_count += 1;
 
-// Temporary test helpers (removed once real gameplay drives these in later steps):
-//   1 = cycle power-up cursor (0..6) & add 500 pts (verifies orange strip + digits)
-//   2 = toggle 1P GAME OVER banner (verifies spr_hud_gameover alignment)
-if (keyboard_check_pressed(ord("1")))
+// Temporary Step 3 test helper (removed in Step 4):
+//   3 = freeze scroll & cycle music states to listen to every loop cleanly:
+//       Stage 1 ($96) -> Boss + Rumble ($A5+$0F) -> Boss solo ($A5) -> Intro ($93)
+if (keyboard_check_pressed(ord("3")))
 {
-    global.cursor = (global.cursor + 1) mod 7;
-    global.score_val = min(global.score_val + 500, global.MAX_SCORE);
-}
-if (keyboard_check_pressed(ord("2")))
-{
-    if (global.gstate == global.GS_PLAY) global.gstate = global.GS_GAMEOVER;
-    else global.gstate = global.GS_PLAY;
+    global.scroll_frozen = true;
+    if (global.rumble_inst != noone)
+    {
+        audio_stop_sound(global.rumble_inst);
+        global.rumble_inst = noone;
+    }
+    if (global.audio_test_idx == 0)
+    {
+        global.scroll_x = global.SC_STAGE1_BGM;
+        scr_play_bgm(snd_bgm_stage1, true, global.LOOP_S1_S, global.LOOP_S1_E);
+    }
+    else if (global.audio_test_idx == 1)
+    {
+        global.scroll_x = global.SC_VOLCANO_STOP;
+        scr_play_bgm(snd_bgm_boss, true, global.LOOP_BOSS_S, global.LOOP_BOSS_E);
+        global.rumble_inst = audio_play_sound(snd_sfx_volcano_rumble, 8, true);
+    }
+    else if (global.audio_test_idx == 2)
+    {
+        global.scroll_x = global.SC_BOSS_STOP;
+        scr_play_bgm(snd_bgm_boss, true, global.LOOP_BOSS_S, global.LOOP_BOSS_E);
+    }
+    else
+    {
+        global.scroll_x = 0;
+        scr_play_bgm(snd_bgm_stage_intro, true, global.LOOP_INTRO_S, global.LOOP_INTRO_E);
+    }
+    global.audio_test_idx = (global.audio_test_idx + 1) mod 4;
 }
 
-// 4. Advance Stage 1 playfield scroll at exact NES 0.5 px/frame
+// 4. Advance Stage 1 playfield scroll & trigger ROM music milestones
+sc_prev = floor(global.scroll_x);
 if (!global.scroll_frozen)
 {
     spd = global.SCROLL_SPEED;
-    // Temporary test helper: hold Tab to fast-forward scroll
+    // Temporary test helper: hold Tab to fast-forward scroll across milestones
     if (keyboard_check(vk_tab)) spd = 8.0;
 
     global.scroll_x += spd;
@@ -75,3 +106,40 @@ if (!global.scroll_frozen)
         global.scroll_frozen = true;
     }
 }
+sc_now = floor(global.scroll_x);
+
+// $0400 (1024): Stage 1 main BGM
+if (sc_prev < global.SC_STAGE1_BGM && sc_now >= global.SC_STAGE1_BGM)
+{
+    scr_play_bgm(snd_bgm_stage1, true, global.LOOP_S1_S, global.LOOP_S1_E);
+}
+
+// $0C00 (3072): Boss BGM + twin-volcano rumble
+if (sc_prev < global.SC_VOLCANO_STOP && sc_now >= global.SC_VOLCANO_STOP)
+{
+    scr_play_bgm(snd_bgm_boss, true, global.LOOP_BOSS_S, global.LOOP_BOSS_E);
+    if (global.rumble_inst != noone)
+    {
+        audio_stop_sound(global.rumble_inst);
+    }
+    global.rumble_inst = audio_play_sound(snd_sfx_volcano_rumble, 8, true);
+}
+
+// $0D00 (3328): Stop volcano rumble on reaching Big Core arena (timer replaces this in Step 10)
+if (sc_prev < global.SC_BOSS_STOP && sc_now >= global.SC_BOSS_STOP)
+{
+    if (global.rumble_inst != noone)
+    {
+        audio_stop_sound(global.rumble_inst);
+        global.rumble_inst = noone;
+    }
+}
+
+// $0D1F (3359): Restart Challenger 1985 after boss
+if (sc_prev < global.SC_POST_BOSS_BGM && sc_now >= global.SC_POST_BOSS_BGM)
+{
+    scr_play_bgm(snd_bgm_stage_intro, true, global.LOOP_INTRO_S, global.LOOP_INTRO_E);
+}
+
+// 5. Keep intro+loop BGM wrapping seamlessly (even while scroll is frozen)
+scr_fx_step();

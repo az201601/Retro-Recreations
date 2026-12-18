@@ -1,7 +1,7 @@
 /// scr_constants()
 // Initializes global ROM-verified constants for NES Gradius (USA) Stage 1.
 // Uses global.* fields instead of #macro / enum for strict GMS 1.4.1760 compatibility.
-// Currently populated through Step 2 (viewport, scroll, HUD, and pause).
+// Currently populated through Step 3 (viewport, scroll, HUD, pause, and audio loops).
 
 // Viewport & layout (native 256x240 NTSC PPU, sprite-0 HUD split at y = 209)
 global.SCREEN_W = 256;
@@ -13,9 +13,13 @@ global.HUD_Y = 209;
 global.GS_PLAY = 0;          // Normal scrolling & play ($1B = $80)
 global.GS_GAMEOVER = 6;      // 1P GAME OVER banner ($1B = $C0, $980E)
 
-// Scroll speed & Stage 1 end (PRG $98EE: +$80/256 px/frame; PRG $98FD: $0E00 = 3584)
-global.SCROLL_SPEED = 0.5;
-global.SC_STAGE_END = 3584;
+// Scroll speed & Stage 1 milestones (PRG $834F, $98EE, $98FD, $991A, $9A3D)
+global.SCROLL_SPEED = 0.5;          // +$80/256 px/frame
+global.SC_STAGE1_BGM = 1024;        // $0400: Beginning of the History ($96)
+global.SC_VOLCANO_STOP = 3072;      // $0C00: Aircraft Carrier ($A5) + rumble ($0F)
+global.SC_BOSS_STOP = 3328;         // $0D00: Big Core boss arena
+global.SC_POST_BOSS_BGM = 3359;     // $0D1F: restart Challenger 1985 ($93)
+global.SC_STAGE_END = 3584;         // $0E00: end of Stage 1
 
 // HUD, score, lives & power-up slot constants (PRG $8052, $82FA, $8498, $89D5)
 global.START_LIVES = 3;      // Displays 3,2,1,0; game over when dying at 0
@@ -24,6 +28,23 @@ global.OPT_MAX = 2;          // Max Options on NES Gradius
 global.WPN_NORMAL = 0;
 global.WPN_LASER = 1;
 global.WPN_DOUBLE = 2;
+
+// Audio loop metadata (seconds, anchored to first $ED02 sounding frame at 44.1 kHz).
+// Intro+loop BGMs ($93, $96, $A5) include 60 NES frames (~1.0 s) of authentic loop-2
+// audio past loop_end so scr_fx_step() seeks without clipping or drift.
+global.LOOP_INTRO_S = 12.778957;  global.LOOP_INTRO_E = 29.817574; // $93: 768f..1792f (1024f loop)
+global.LOOP_S1_S    = 7.188163;   global.LOOP_S1_E    = 27.953968; // $96: 432f..1680f (1248f loop)
+global.LOOP_BOSS_S  = 1.297868;   global.LOOP_BOSS_E  = 7.687347;  // $A5: 78f..462f (384f loop)
+global.LOOP_VOLC_S  = 0.000000;   global.LOOP_VOLC_E  = 2.495896;  // $0F: 0f..150f (native loop)
+
+// Audio handles initialized once here (avoids post-1.4.1760 variable_global_exists)
+global.bgm_inst = noone;
+global.bgm_snd = noone;
+global.bgm_loop_start = 0;
+global.bgm_loop_end = 0;
+global.bgm_past_intro = false;
+global.bgm_last_seek_frame = -999;
+global.rumble_inst = noone;
 
 // Persistent hi-score & window scale (scr_constants runs once in obj_game Create)
 global.hi_score = 50000;
