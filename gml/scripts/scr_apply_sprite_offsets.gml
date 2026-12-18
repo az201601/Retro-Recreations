@@ -5,3 +5,4 @@
 // (Setting them in the IDE matches identically; new sprites are added here each step.)
 
 sprite_set_offset(spr_vic_viper, 10, 0);
+sprite_set_offset(spr_player_death, 6, 0);

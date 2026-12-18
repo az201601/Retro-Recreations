@@ -1,0 +1,48 @@
+/// scr_init_checkpoint()
+// Resets per-life Stage 1 state, player, and BGM at global.checkpoint_screen.
+// Matches PRG $9B3E-$9C44 (currently populated through Step 5).
+
+// Clear & respawn foreground green-trees overlay at depth = -8
+with (obj_fg_trees)
+{
+    instance_destroy();
+}
+instance_create(0, 0, obj_fg_trees);
+
+// Clear & respawn Vic Viper at ($50, $60) = (80, 96)
+with (obj_player)
+{
+    instance_destroy();
+}
+global.player_inst = instance_create(global.PL_SPAWN_X, global.PL_SPAWN_Y, obj_player);
+
+// Reset power-ups (cursor restores to 1 if it was non-zero on death; PRG $97AB)
+global.speed_lvl = 0;               // NES $40 (0 -> 1.0 px/f)
+global.has_missile = 0;             // NES $41
+global.cursor = global.saved_cursor;// NES $42 (0..6)
+global.weapon = global.WPN_NORMAL;  // NES $44
+global.options = 0;                 // NES $45
+global.shield_hp = 0;               // NES $46
+
+// Scroll & stage progression state
+global.scroll_x = global.checkpoint_screen * 256; // 0, 512, 1024, 1536, or 2048
+global.scroll_frozen = false;
+global.boss_defeated = false;       // Step 11 sets true once Big Core is defeated
+global.gstate = global.GS_PLAY;
+global.state_timer = 0;
+global.paused = false;
+
+// Stop any rumble & start matching BGM for the checkpoint screen (PRG $8357)
+if (global.rumble_inst != noone)
+{
+    audio_stop_sound(global.rumble_inst);
+    global.rumble_inst = noone;
+}
+if (global.checkpoint_screen < 4)
+{
+    scr_play_bgm(snd_bgm_stage_intro, true, global.LOOP_INTRO_S, global.LOOP_INTRO_E);
+}
+else
+{
+    scr_play_bgm(snd_bgm_stage1, true, global.LOOP_S1_S, global.LOOP_S1_E);
+}
