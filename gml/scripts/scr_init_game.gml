@@ -30,7 +30,7 @@ with (obj_fg_trees)
 }
 instance_create(0, 0, obj_fg_trees);
 
-// Clear any active/paused audio and start Challenger 1985 ($93)
+// Clear any active/paused audio and start Beginning of the History ($93)
 audio_stop_all();
 global.bgm_inst = noone;
 global.rumble_inst = noone;

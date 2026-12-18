@@ -13,12 +13,14 @@ global.HUD_Y = 209;
 global.GS_PLAY = 0;          // Normal scrolling & play ($1B = $80)
 global.GS_GAMEOVER = 6;      // 1P GAME OVER banner ($1B = $C0, $980E)
 
-// Scroll speed & Stage 1 milestones (PRG $834F, $98EE, $98FD, $991A, $9A3D)
+// Scroll speed & Stage 1 milestones (PRG $834F, $837A-$839A, $98EE, $98FD, $991A, $9A3D)
 global.SCROLL_SPEED = 0.5;          // +$80/256 px/frame
-global.SC_STAGE1_BGM = 1024;        // $0400: Beginning of the History ($96)
+global.SC_STAGE1_FADE = 768;        // $0300: fade out $93 as terrain enters right edge
+global.SC_STAGE1_BGM = 1024;        // $0400: Challenger 1985 ($96)
+global.SC_VOLCANO_FADE = 2816;      // $0B00: fade out $96 before twin volcanoes
 global.SC_VOLCANO_STOP = 3072;      // $0C00: Aircraft Carrier ($A5) + rumble ($0F)
 global.SC_BOSS_STOP = 3328;         // $0D00: Big Core boss arena
-global.SC_POST_BOSS_BGM = 3359;     // $0D1F: restart Challenger 1985 ($93)
+global.SC_POST_BOSS_BGM = 3359;     // $0D1F: restart Beginning of the History ($93)
 global.SC_STAGE_END = 3584;         // $0E00: end of Stage 1
 
 // HUD, score, lives & power-up slot constants (PRG $8052, $82FA, $8498, $89D5)
@@ -44,6 +46,7 @@ global.bgm_loop_start = 0;
 global.bgm_loop_end = 0;
 global.bgm_past_intro = false;
 global.bgm_last_seek_frame = -999;
+global.bgm_gain = 1;
 global.rumble_inst = noone;
 
 // Persistent hi-score & window scale (scr_constants runs once in obj_game Create)

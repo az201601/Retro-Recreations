@@ -135,7 +135,7 @@ if (sc_prev < global.SC_BOSS_STOP && sc_now >= global.SC_BOSS_STOP)
     }
 }
 
-// $0D1F (3359): Restart Challenger 1985 after boss
+// $0D1F (3359): Restart Beginning of the History after boss
 if (sc_prev < global.SC_POST_BOSS_BGM && sc_now >= global.SC_POST_BOSS_BGM)
 {
     scr_play_bgm(snd_bgm_stage_intro, true, global.LOOP_INTRO_S, global.LOOP_INTRO_E);
