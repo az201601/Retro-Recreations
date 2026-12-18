@@ -1,7 +1,7 @@
 /// scr_constants()
 // Initializes global ROM-verified constants for NES Gradius (USA) Stage 1.
 // Uses global.* fields instead of #macro / enum for strict GMS 1.4.1760 compatibility.
-// Currently populated through Step 3 (viewport, scroll, HUD, pause, and audio loops).
+// Currently populated through Step 4 (viewport, scroll, HUD, pause, audio, player).
 
 // Viewport & layout (native 256x240 NTSC PPU, sprite-0 HUD split at y = 209)
 global.SCREEN_W = 256;
@@ -23,6 +23,16 @@ global.SC_BOSS_STOP = 3328;         // $0D00: Big Core boss arena
 global.SC_POST_BOSS_BGM = 3359;     // $0D1F: restart Beginning of the History ($93)
 global.SC_STAGE_END = 3584;         // $0E00: end of Stage 1
 
+// Player (Vic Viper) constants (PRG $9BD4, $9FFC-$A0C7)
+global.PL_MIN_X = 16;               // $10
+global.PL_MAX_X = 240;              // $F0
+global.PL_MIN_Y = 16;               // $10
+global.PL_MAX_Y = 192;              // $C0
+global.PL_SPAWN_X = 80;             // $50
+global.PL_SPAWN_Y = 96;             // $60
+global.PL_MAX_SPEED_NUM = 16;       // $A00B: min(speed_lvl + 2, 16) * 0.5 -> max 8.0 px/f
+global.PL_TILT_FRAMES = 8;          // $A0BA: frames before banking up/down
+
 // HUD, score, lives & power-up slot constants (PRG $8052, $82FA, $8498, $89D5)
 global.START_LIVES = 3;      // Displays 3,2,1,0; game over when dying at 0
 global.MAX_SCORE = 9999990;  // 7 digits with trailing zero
@@ -39,7 +49,7 @@ global.LOOP_S1_S    = 7.188163;   global.LOOP_S1_E    = 27.953968; // $96: 432f.
 global.LOOP_BOSS_S  = 1.297868;   global.LOOP_BOSS_E  = 7.687347;  // $A5: 78f..462f (384f loop)
 global.LOOP_VOLC_S  = 0.000000;   global.LOOP_VOLC_E  = 2.495896;  // $0F: 0f..150f (native loop)
 
-// Audio handles initialized once here (avoids post-1.4.1760 variable_global_exists)
+// Runtime handles initialized once here (avoids post-1.4.1760 variable_global_exists)
 global.bgm_inst = noone;
 global.bgm_snd = noone;
 global.bgm_loop_start = 0;
@@ -48,6 +58,7 @@ global.bgm_past_intro = false;
 global.bgm_last_seek_frame = -999;
 global.bgm_gain = 1;
 global.rumble_inst = noone;
+global.player_inst = noone;
 
 // Persistent hi-score & window scale (scr_constants runs once in obj_game Create)
 global.hi_score = 50000;
