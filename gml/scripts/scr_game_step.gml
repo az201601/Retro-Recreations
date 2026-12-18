@@ -1,5 +1,5 @@
 /// scr_game_step()
-// Master 60 Hz frame update driven by obj_game (Step 5: collision, death, checkpoints, Game Over).
+// Master 60 Hz frame update driven by obj_game (Step 6: shooting, weapons, Options).
 
 var cur, spd, sc_prev, sc_now, scr_idx, cp_scr;
 
@@ -102,12 +102,23 @@ if (global.gstate == global.GS_GAMEOVER)
     exit;
 }
 
-// Temporary Step 5 test helper (removed in Step 6):
-//   top-row 5 = trigger test death anywhere (handy for testing starfield checkpoints 0/512)
-if (keyboard_check_pressed(ord("5")))
+// Temporary Step 6 test helpers (removed in Step 7 once capsules & gauge activation arrive):
+//   top-row 6 = cycle primary weapon (Normal -> Double -> Laser)
+//   top-row 7 = toggle Missile
+//   top-row 8 = cycle Options (0 -> 1 -> 2)
+if (keyboard_check_pressed(ord("6")))
 {
-    scr_kill_player(true);
-    exit;
+    if (global.weapon == global.WPN_NORMAL) global.weapon = global.WPN_DOUBLE;
+    else if (global.weapon == global.WPN_DOUBLE) global.weapon = global.WPN_LASER;
+    else global.weapon = global.WPN_NORMAL;
+}
+if (keyboard_check_pressed(ord("7")))
+{
+    global.has_missile = 1 - global.has_missile;
+}
+if (keyboard_check_pressed(ord("8")))
+{
+    global.options = (global.options + 1) mod (global.OPT_MAX + 1);
 }
 
 // 5. Advance Stage 1 playfield scroll, checkpoints & ROM music milestones

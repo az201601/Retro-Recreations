@@ -1,7 +1,7 @@
 /// scr_constants()
 // Initializes global ROM-verified constants for NES Gradius (USA) Stage 1.
 // Uses global.* fields instead of #macro / enum for strict GMS 1.4.1760 compatibility.
-// Currently populated through Step 5 (viewport, scroll, HUD, pause, audio, player, collision).
+// Currently populated through Step 6 (viewport, scroll, HUD, pause, audio, player, collision, weapons).
 
 // Viewport & layout (native 256x240 NTSC PPU, sprite-0 HUD split at y = 209)
 global.SCREEN_W = 256;
@@ -41,9 +41,22 @@ global.GAMEOVER_DELAY = 120;        // $9823 ($78): Game Over timer
 global.START_LIVES = 3;      // Displays 3,2,1,0; game over when dying at 0
 global.MAX_SCORE = 9999990;  // 7 digits with trailing zero
 global.OPT_MAX = 2;          // Max Options on NES Gradius
+global.OPT_TRAIL_LEN = 24;   // $A08C ($18): circular movement history slots
+global.OPT_TRAIL_GAP = 11;   // $A2AA ($0B): movement frames behind previous emitter
+global.AUTOFIRE_NORMAL = 20; // $9B5E ($14): frames between held-A shots
+global.AUTOFIRE_RAPID = 4;   // $8958: secret red-capsule wrap rapid-fire delay
+global.PSHOT_MAX = 9;        // 3 emitters x (slot A, slot B, missile)
+
+// Primary weapon modes ($44)
 global.WPN_NORMAL = 0;
 global.WPN_LASER = 1;
 global.WPN_DOUBLE = 2;
+
+// Player shot types ($0163): 0=normal, 1=laser, 2=double-up, 3=missile
+global.SHOT_NORMAL = 0;
+global.SHOT_LASER = 1;
+global.SHOT_DOUBLE = 2;
+global.SHOT_MISSILE = 3;
 
 // Audio loop metadata (seconds, anchored to first $ED02 sounding frame at 44.1 kHz).
 // Intro+loop BGMs ($93, $96, $A5) include 60 NES frames (~1.0 s) of authentic loop-2

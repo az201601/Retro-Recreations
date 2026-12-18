@@ -1,6 +1,18 @@
 /// scr_init_checkpoint()
-// Resets per-life Stage 1 state, player, and BGM at global.checkpoint_screen.
-// Matches PRG $9B3E-$9C44 (currently populated through Step 5).
+// Resets per-life Stage 1 state, player, shots, and BGM at global.checkpoint_screen.
+// Matches PRG $9B3E-$9C44 (currently populated through Step 6).
+
+var i;
+
+// Clear active projectiles & reset 9-slot player shot pool
+with (obj_player_shot)
+{
+    instance_destroy();
+}
+for (i = 0; i < global.PSHOT_MAX; i += 1)
+{
+    global.pshot_slot[i] = noone;
+}
 
 // Clear & respawn foreground green-trees overlay at depth = -8
 with (obj_fg_trees)
@@ -17,17 +29,18 @@ with (obj_player)
 global.player_inst = instance_create(global.PL_SPAWN_X, global.PL_SPAWN_Y, obj_player);
 
 // Reset power-ups (cursor restores to 1 if it was non-zero on death; PRG $97AB)
-global.speed_lvl = 0;               // NES $40 (0 -> 1.0 px/f)
-global.has_missile = 0;             // NES $41
-global.cursor = global.saved_cursor;// NES $42 (0..6)
-global.weapon = global.WPN_NORMAL;  // NES $44
-global.options = 0;                 // NES $45
-global.shield_hp = 0;               // NES $46
+global.speed_lvl = 0;                       // NES $40 (0 -> 1.0 px/f)
+global.has_missile = 0;                     // NES $41
+global.cursor = global.saved_cursor;        // NES $42 (0..6)
+global.weapon = global.WPN_NORMAL;          // NES $44
+global.options = 0;                         // NES $45 (0..2)
+global.shield_hp = 0;                       // NES $46
+global.autofire_delay = global.AUTOFIRE_NORMAL; // NES $35 (20 or 4)
 
 // Scroll & stage progression state
 global.scroll_x = global.checkpoint_screen * 256; // 0, 512, 1024, 1536, or 2048
 global.scroll_frozen = false;
-global.boss_defeated = false;       // Step 11 sets true once Big Core is defeated
+global.boss_defeated = false;               // Step 11 sets true once Big Core is defeated
 global.gstate = global.GS_PLAY;
 global.state_timer = 0;
 global.paused = false;

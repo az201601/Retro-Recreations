@@ -1,8 +1,14 @@
 /// scr_apply_sprite_offsets()
 // Applies the exact ROM-derived (xorig, yorig) anchor offsets from
 // assets/sprites/sprites_manifest.json at startup so sprites stay pixel-aligned
-// without manually typing offsets in the GMS 1.4 sprite editor.
+// without manually typing offsets (including negative ones) in GMS 1.4.
 // (Setting them in the IDE matches identically; new sprites are added here each step.)
 
 sprite_set_offset(spr_vic_viper, 10, 0);
 sprite_set_offset(spr_player_death, 6, 0);
+sprite_set_offset(spr_option, 8, -3);
+sprite_set_offset(spr_shot, 0, -7);
+sprite_set_offset(spr_double, -9, 0);
+sprite_set_offset(spr_laser, 0, -7);
+sprite_set_offset(spr_missile_fall, -1, 0);
+sprite_set_offset(spr_missile_ground, 0, -8);
