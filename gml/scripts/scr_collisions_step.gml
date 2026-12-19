@@ -19,7 +19,7 @@ for (i = 0; i < global.PSHOT_MAX; i += 1)
         dy = (sy - floor(en.y) - 1) & 255;
         if (dx < 16 && dy < 16)
         {
-            scr_kill_enemy(en);
+            scr_kill_enemy(en, false);
             if (st != global.SHOT_LASER) { hit = true; break; }
         }
     }
