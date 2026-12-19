@@ -133,30 +133,8 @@ if (global.gstate == global.GS_GAMEOVER)
     exit;
 }
 
-// Temporary Step 7 test helpers (removed in Step 8 once enemies drop capsules):
-//   top-row 6 = spawn power-up capsule ahead of ship (red 1..15, every 16th blue)
-//   top-row 7 = spawn a blue screen-clear capsule ahead of ship (does not bump counter)
-//   top-row 8 = simulate non-terrain hit (drains Shield HP 5->0, then kills Vic Viper)
-if (instance_exists(global.player_inst) && global.player_inst.alive)
-{
-    if (keyboard_check_pressed(ord("6")))
-    {
-        scr_spawn_capsule(224, global.player_inst.y);
-    }
-    if (keyboard_check_pressed(ord("7")))
-    {
-        cap = instance_create(224, global.player_inst.y, obj_capsule);
-        cap.is_blue = true;
-        cap.anim_timer = 6;
-        cap.frame_idx = 0;
-        cap.depth = -14;
-    }
-    if (keyboard_check_pressed(ord("8")))
-    {
-        scr_kill_player(false);
-        if (global.gstate == global.GS_DYING) exit;
-    }
-}
+// Step 7 temporary test keys (6/7/8) are removed now that Stage 1 enemies
+// spawn naturally and drop real red/blue capsules in Step 8.
 
 // 5. Advance Stage 1 playfield scroll, checkpoints & ROM music milestones
 sc_prev_f = global.scroll_x;

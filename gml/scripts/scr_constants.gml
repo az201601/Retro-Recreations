@@ -61,6 +61,24 @@ global.SHOT_LASER = 1;
 global.SHOT_DOUBLE = 2;
 global.SHOT_MISSILE = 3;
 
+// Step 8: basic air-enemy types, ROM sprite geometry, and 10-slot pool.
+global.ET_GARUN = 4;
+global.ET_FAN = 5;
+global.ET_JUMPER = 6;
+global.ET_RUGAL = 8;
+global.ET_SECRET_1UP = 39;
+global.ET_SECRET_5000 = 41;
+global.ENEMY_POOL = 10;
+global.ENEMY_SIZE = 16;
+global.EXPLOSION_STEP = 6;
+global.ENEMY_SPAWN_START = 32;
+global.ENEMY_SPAWN_END = 2816;
+global.enemy_slot[0] = noone; global.enemy_slot[1] = noone;
+global.enemy_slot[2] = noone; global.enemy_slot[3] = noone;
+global.enemy_slot[4] = noone; global.enemy_slot[5] = noone;
+global.enemy_slot[6] = noone; global.enemy_slot[7] = noone;
+global.enemy_slot[8] = noone; global.enemy_slot[9] = noone;
+
 // Konami code sequence while paused: U U D D L R L R B A (PRG $9793)
 global.KONAMI[0] = 8;  global.KONAMI[1] = 8;  global.KONAMI[2] = 4;  global.KONAMI[3] = 4;
 global.KONAMI[4] = 2;  global.KONAMI[5] = 1;  global.KONAMI[6] = 2;  global.KONAMI[7] = 1;

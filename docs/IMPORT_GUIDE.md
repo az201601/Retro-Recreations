@@ -14,8 +14,8 @@ No `.project.gmx` or `.gmx` files are included — create the project yourself i
 - [x] **Step 4:** Vic Viper player ship movement, banking, and thruster
 - [x] **Step 5:** Terrain collision, death/respawn, checkpoints, and Game Over
 - [x] **Step 6:** Player shooting, weapons (Normal / Double / Laser / Missile), and Options
-- [ ] **Step 7 (current):** Power-up capsules, power-up gauge, Shield (`?`), and Konami code
-- [ ] **Step 8:** Basic air enemies, spawner, explosions, score, and bonus popups
+- [x] **Step 7:** Power-up capsules, power-up gauge, Shield (`?`), and Konami code *(confirmed working in GMS 1.4.1760)*
+- [ ] **Step 8 (current):** Basic air enemies, spawner, explosions, score, and bonus popups
 - [ ] **Step 9:** Ground enemies (Ducker, Dee-01 Turret, Hatch + Rush) & enemy bullets
 - [ ] **Step 10:** Twin volcanoes eruption sequence (`$0C00`)
 - [ ] **Step 11:** Big Core boss fight (`$0D00`) & Stage 1 Clear (`$0E00`)
@@ -118,3 +118,66 @@ Things to verify:
 - **Konami code (while paused):**
   - Press **Enter** to pause, then tap **`↑ ↑ ↓ ↓ ← → ← → B A`** (Arrows or WASD, `X`/`K`, `Z`/`J`/`Space`). Just like the original NES ROM, it triggers **silently** while paused — `MISSILE`, `OPTION`, and `?` blank out and the blue Shield appears immediately (grants `Shield 5`, `Missile`, `Speed 1`, `2 Options`). Press **Enter** to resume.
   - Pause and enter it a **second** time → ignored (1 use per game, plus `+1` per defeated boss in Step 11; press **`R`** to start a fresh game and use it again).
+
+---
+
+## Step 8 — Basic Air Enemies, Spawner, Explosions & Bonus Popups
+
+*(Step 7 is confirmed working. Keep its imports. Add the following resources; do not import later ground-enemy or boss assets yet. `gml/` now contains 43 runnable files.)*
+
+### 1. Import 12 Sprites (`Sprites`)
+
+All are RGBA PNGs; leave **Remove Background** unchecked and load each `_stripN` as an automatically split strip.
+
+| GMS Name | File | Frames / frame size | Origin `(X,Y)` |
+| --- | --- | --- | --- |
+| `spr_fan_blue` | `assets/sprites/enemies/spr_fan_blue_strip4.png` | 4 × `14×14` | `(-1,-1)` |
+| `spr_fan_red` | `assets/sprites/enemies/spr_fan_red_strip4.png` | 4 × `14×14` | `(-1,-1)` |
+| `spr_garun_blue` | `assets/sprites/enemies/spr_garun_blue_strip4.png` | 4 × `16×16` | `(0,0)` |
+| `spr_garun_red` | `assets/sprites/enemies/spr_garun_red_strip4.png` | 4 × `16×16` | `(0,0)` |
+| `spr_jumper_blue` | `assets/sprites/enemies/spr_jumper_blue_strip4.png` | 4 × `16×16` | `(0,0)` |
+| `spr_jumper_red` | `assets/sprites/enemies/spr_jumper_red_strip4.png` | 4 × `16×16` | `(0,0)` |
+| `spr_rugal_blue` | `assets/sprites/enemies/spr_rugal_blue_strip3.png` | 3 × `14×16` | `(0,0)` |
+| `spr_rugal_red` | `assets/sprites/enemies/spr_rugal_red_strip3.png` | 3 × `14×16` | `(0,0)` |
+| `spr_exp_fan` | `assets/sprites/fx/spr_exp_fan_strip3.png` | 3 × `15×16` | `(0,0)` |
+| `spr_exp_enemy` | `assets/sprites/fx/spr_exp_enemy_strip4.png` | 4 × `15×16` | `(0,0)` |
+| `spr_popup_5000` | `assets/sprites/pickups/spr_popup_5000.png` | 1 × `15×6` | `(-1,-5)` |
+| `spr_popup_1up` | `assets/sprites/pickups/spr_popup_1up.png` | 1 × `14×6` | `(-1,-1)` |
+
+`obj_game` calls `scr_apply_sprite_offsets()` to set the 24 exact player/capsule/enemy/FX origins. You may leave origins at `(0,0)` in the IDE.
+
+### 2. Import 1 Sound (`Sounds`)
+
+- `snd_sfx_enemy_explode` ← `assets/audio/sfx_enemy_explode.wav` (`rom_id $06`; one-shot, **Uncompressed - Not Streamed**, Mono, 44100 Hz, 16 Bit).
+
+### 3. Add 3 Objects (`Objects`)
+
+Do not place any of these in `rm_stage1`; code creates them dynamically.
+
+- **`obj_enemy`** (`Visible = true`, `Solid = false`):
+  - Create ← `gml/objects/obj_enemy/Create.gml`
+  - Draw ← `gml/objects/obj_enemy/Draw.gml`
+- **`obj_explosion`** (`Visible = true`, `Solid = false`):
+  - Create ← `gml/objects/obj_explosion/Create.gml`
+  - Draw ← `gml/objects/obj_explosion/Draw.gml`
+- **`obj_popup`** (`Visible = true`, `Solid = false`):
+  - Create ← `gml/objects/obj_popup/Create.gml`
+  - Draw ← `gml/objects/obj_popup/Draw.gml`
+
+### 4. Add 5 New Scripts & Replace 7 (`Scripts`)
+
+**New:** `scr_spawn_enemy`, `scr_kill_enemy`, `scr_spawn_explosion`, `scr_enemies_step`, `scr_spawner_step` (each source is under `gml/scripts/` with the matching filename).
+
+**Replace contents:** `scr_constants`, `scr_init_game`, `scr_init_checkpoint`, `scr_collisions_step`, `scr_fx_step`, `scr_game_step`, `scr_apply_sprite_offsets`.
+
+`obj_game` events stay the same. Temporary Step 7 keys `6`, `7`, and `8` are removed; enemies now spawn from Stage 1 progress, and red enemies drop capsules when destroyed.
+
+### Step 8 Test Checklist (press **F5**)
+
+- Let the opening section scroll: blue Fan formations enter at ROM world positions `32, 96, 160, 224, 288`; Garun and further Fan waves follow. Garun arcs, Fan turns into its loop at `x < 96`, Jumper hops behind the green trees, and Rugal tracks Vic Viper vertically.
+- Shoot enemies with **Z / J / Space**. Verify score increases, explosion animations advance every 6 frames and expire at their final frame, and the enemy explosion sound plays. A red enemy drops a red power-up capsule; collecting a red capsule advances the existing gauge and adds 500 points.
+- Collect the blue capsule (every 16th spawned) to clear all visible normal enemies; cleared enemies do not recursively drop more capsules.
+- At scroll `1520`, touch the invisible `5000` bonus trigger for `+5000` and its popup. At scroll `2664`, touch the invisible `1UP` trigger; it awards a life and popup only when the score's thousands digit is even.
+- Confirm enemies/effects are cleared on death/respawn and pause freezes the game simulation.
+
+*(The import guide reflects the Step 8 resource set; later ground units, bullets, and boss resources remain deferred to Steps 9–11.)*

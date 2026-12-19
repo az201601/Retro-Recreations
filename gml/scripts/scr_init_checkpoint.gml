@@ -4,6 +4,12 @@
 
 var i;
 
+// Clear active enemies/effects as well as player projectiles and capsules.
+with (obj_enemy) instance_destroy();
+with (obj_explosion) instance_destroy();
+with (obj_popup) instance_destroy();
+for (i = 0; i < global.ENEMY_POOL; i += 1) global.enemy_slot[i] = noone;
+
 // Clear active projectiles, capsules & reset 9-slot player shot pool
 with (obj_player_shot)
 {
@@ -46,6 +52,14 @@ global.konami_idx = 0;                      // NES $33
 
 // Scroll & stage progression state
 global.scroll_x = global.checkpoint_screen * 256; // 0, 512, 1024, 1536, or 2048
+global.spawn_cursor = 0;
+global.spawn_pending = 0; global.spawn_wait = 0;
+while (global.spawn_cursor < global.air_spawn_count && global.air_spawn_at[global.spawn_cursor] < global.scroll_x)
+{
+    global.spawn_cursor += 1;
+}
+global.bonus_5000_spawned = (global.scroll_x > 1520);
+global.bonus_1up_spawned = (global.scroll_x > 2664);
 global.scroll_dx = 0;
 global.scroll_frozen = false;
 global.boss_defeated = false;               // Step 11 sets true once Big Core is defeated
