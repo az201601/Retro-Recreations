@@ -107,7 +107,7 @@ All numbers, tables, hitboxes, timings, palettes, and audio loop points below we
   - `3328` (`$0D00`): Scroll stops for Big Core; BG palettes 2–3 blacked out (baked directly into `bg_stage1_part1.png`, verified pixel-exact against `ref_bg_0D00.png`).
   - `3359` (`$0D1F`): Post-boss scroll restarts `snd_bgm_stage_intro` (`$93`).
   - `3584` (`$0E00`): Stage 1 ends.
-- **Spawns:** 92 ROM entries in `gml/scripts/scr_stage1_spawns.gml` (PRG `$A7D0/$A602/$A662`). Waves with `cnt ≥ 4` drop a capsule when their final survivor is destroyed (alternating wave groups 2 and 3). Explosions step every 6 frames.
+- **Spawns:** The ROM has 92 entries (PRG `$A7D0/$A602/$A662`). Step 8 currently projects the **61 basic air-enemy rows** (Fan, Garun, Jumper, Rugal) into `scr_init_game.gml`, retaining each row's scroll position, color, count, spawn delay, and vertical spacing. Ground-enemy rows are deferred to Steps 9–10. Wave-group capsule drops are wired when the complete spawner arrives in a later step. Explosions step every 6 frames.
 - **Hidden bonuses** (invisible contact triggers, `snd_sfx_bonus_1up`):
   - `$29` (`5000` pts): `scroll_x = $05F0`, `y = $A4` (164).
   - `$27` (`1UP` if `floor(score / 1000) mod 10` is even): `scroll_x = $0A68`, `y = $60` (96).

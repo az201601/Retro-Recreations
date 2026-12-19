@@ -88,5 +88,30 @@ if (global.bgm_inst != noone && audio_is_playing(global.bgm_inst))
     }
 }
 
+// Step 8 explosion animation, popup drift/lifetime, enemy motion & ROM spawner.
+with (obj_explosion)
+{
+    x -= global.scroll_dx;
+    step_timer -= 1;
+    if (step_timer <= 0)
+    {
+        step_timer = 6;
+        frame_idx += 1;
+        if (frame_idx >= total_frames) instance_destroy();
+    }
+}
+with (obj_popup)
+{
+    x -= global.scroll_dx;
+    timer -= 1;
+    if (timer <= 0) instance_destroy();
+}
+
+if (global.gstate == global.GS_PLAY)
+{
+    scr_spawner_step();
+    scr_enemies_step();
+}
+
 // Note: snd_sfx_volcano_rumble ($0F) has no intro (exact 150 NES frames, ending
 // in 45 frames of silence) and loops natively via audio_play_sound(..., true).
