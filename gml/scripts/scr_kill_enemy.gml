@@ -1,9 +1,9 @@
-/// scr_kill_enemy(enemy)
+/// scr_kill_enemy(enemy, suppress_drop)
 // Remove enemy, score it, play its explosion SFX, spawn effect and eligible capsule.
+// Always pass both arguments: GMS 1.4 validates a script's declared arity at compile time.
 var en, x0, y0, pts, red, et, ex, suppress_drop;
 en = argument0;
-suppress_drop = false;
-if (argument_count > 1) suppress_drop = argument1;
+suppress_drop = argument1;
 if (!instance_exists(en)) exit;
 x0 = en.x; y0 = en.y; pts = en.score_pts; red = en.is_red; et = en.type;
 if (en.slot >= 0 && en.slot < global.ENEMY_POOL && global.enemy_slot[en.slot] == en)
