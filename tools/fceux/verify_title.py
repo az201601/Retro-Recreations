@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare title assets and a Python timing model against headless FCEUX.
+"""Compare the original title assets and a Python timing model against FCEUX.
 
 This does not execute GML and is not a replacement for testing in GameMaker.
 """
@@ -22,8 +22,8 @@ def verify(rom, name, samples, input_frame=None, button='start'):
         if input_frame is not None:
             cmd += ['--press', f'{button}:{input_frame}:{input_frame}']
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
-        art = Image.open(ASSETS/'spr_title_art.png').convert('RGBA')
-        transition_art = Image.open(ASSETS/'spr_title_art_transition.png').convert('RGBA')
+        art = Image.open(ASSETS/'original/spr_title_art.png').convert('RGBA')
+        transition_art = Image.open(ASSETS/'original/spr_title_art_transition.png').convert('RGBA')
         score = Image.open(ASSETS/'spr_title_score.png').convert('RGBA')
         left = Image.open(ASSETS/'spr_title_walk_left_strip.png').convert('RGBA')
         right = Image.open(ASSETS/'spr_title_walk_right_strip.png').convert('RGBA')
