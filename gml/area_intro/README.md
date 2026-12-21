@@ -1,9 +1,9 @@
 # AREA 1 / ROUND 1 introduction — GMS 1.4
 
 This transfer kit continues the title-screen kit. It is **not a GameMaker
-project**. It implements the first new-game AREA/ROUND screen, then deliberately
-stays black at the gameplay handoff. It does not implement gameplay or the
-attract/demo sequence.
+project**. It implements the first new-game AREA/ROUND screen, then hands off
+to the limited gameplay opening slice in `gml/gameplay_opening/README.md`. The
+attract/demo sequence is not implemented.
 
 ## Import
 
@@ -22,6 +22,8 @@ Import these sprites with transparency retained and origin (0, 0):
 new sound resource is required: there is no separate intro jingle in the
 observed sequence.
 
+First import `obj_gameplay_opening` and its sprites using
+`gml/gameplay_opening/README.md`; the handoff below references it.
 Create an object named `obj_area_intro`, with no assigned sprite, and copy
 these files to its events:
 
@@ -39,10 +41,9 @@ imported the title kit, follow `gml/title/README.md` as well. The updated
 title event references `obj_area_intro`, so import that object before building.
 
 Press Enter or gamepad Start on the finished title screen. The intro plays
-and ends on black. `obj_area_intro`'s User Defined Event 0 is the handoff for
-the future gameplay controller; it is intentionally empty. Once gameplay
-exists, create its controller there and destroy the intro instance. The
-existing title User Defined Event 1 remains the separate demo placeholder.
+and hands off to the opening gameplay controller. The existing title User
+Defined Event 1 remains the separate demo placeholder. See the gameplay
+README for controls and important limitations.
 
 ## Behavior and limits
 
@@ -55,14 +56,14 @@ sequence:
 | 1–2 | AREA, ROUND, and multiplication sign, with no numbers |
 | 3–122 | Full screen; character animation changes every 5 frames |
 | 123–151 | Black |
-| 152 | Gameplay handoff; stays black in this kit |
+| 152 | Gameplay opening handoff |
 
 Start, Select, A and B did not skip the introduction in the tested run. The
 new intro deliberately ignores input. FCEUX plays no separate jingle here;
 the original has a short decaying audio-filter tail after the title music is
 stopped. The existing title kit cuts its recorded music at the transition,
 so that subtle tail is **not reproduced exactly**. Stage music begins at the
-future gameplay handoff and is not included here.
+original gameplay handoff and is not included in the opening slice yet.
 
 The displayed AREA **1**, ROUND **1**, score **00**, HUD counter **2**, health
 bar and **× 3** are captured graphics for a fresh game, not yet dynamic.

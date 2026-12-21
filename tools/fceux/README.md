@@ -63,3 +63,17 @@ python3 tools/fceux/verify_area_intro.py "Hudson's Adventure Island (USA).nes"
 The extractor overwrites `assets/area_intro/`. See `gml/area_intro/README.md`
 for import and title-handoff instructions. The verifier compares a Python
 model, not actual GML execution.
+
+## Opening gameplay extraction and checks
+
+With the same core and Pillow:
+
+```sh
+python3 tools/fceux/extract_gameplay_opening.py "Hudson's Adventure Island (USA).nes"
+python3 tools/fceux/verify_gameplay_opening.py "Hudson's Adventure Island (USA).nes"
+```
+
+The extractor overwrites `assets/gameplay_opening/`. The verifier compares
+initial, idle, stationary jump and walking-pose compositions against FCEUX, not the
+actual GML or movement model. For import steps, controls and the deliberately
+limited scope, see `gml/gameplay_opening/README.md`.
