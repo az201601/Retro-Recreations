@@ -60,7 +60,7 @@ if (title_phase == 0) {
         // Stay black if the corresponding user event has not been connected.
         title_phase = 2;
         if (title_destination == 0) {
-            event_user(0); // TODO: area/round introduction, then gameplay
+            event_user(0); // area/round introduction, then opening gameplay slice
         } else {
             event_user(1); // TODO: attract/demo playback
         }

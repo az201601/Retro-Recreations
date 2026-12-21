@@ -37,8 +37,9 @@ comparison; do not import those into the fan title.
 3. Create a sound named `snd_title` from `assets/title/snd_title.wav`. Use
    the new audio engine. It is a 44.1 kHz mono capture, played **once**, not
    looped: the original tune ends while the title continues to wait.
-4. First import the AREA/ROUND introduction resources and `obj_area_intro`
-   using `gml/area_intro/README.md`; the new-game handoff references it.
+4. First import the gameplay opening and AREA/ROUND introduction resources
+   using `gml/gameplay_opening/README.md` and `gml/area_intro/README.md`;
+   the new-game handoff references them.
 5. Create an object named `obj_title`, with **no assigned sprite**, and place
    one instance at (0, 0) in `rm_title`. Copy the contents of these files into
    the corresponding object events:
@@ -65,8 +66,9 @@ comparison; do not import those into the fan title.
   transitions to its attract sequence. Start and attract both display the
   measured two-frame transition before the handoff.
 - User Defined event 0 now creates the AREA/ROUND introduction and removes
-  the title object. Gameplay is not built yet, so the intro ends on black.
-  User Defined event 1 remains an empty placeholder for attract/demo playback.
+  the title object. The intro then hands off to a limited gameplay opening;
+  see `gml/gameplay_opening/README.md` for its boundaries. User Defined event
+  1 remains an empty placeholder for attract/demo playback.
 - The two displayed score values are the captured zero-score graphics, not
   a dynamic score/high-score system yet. Gamepad support uses device slot 0.
 
