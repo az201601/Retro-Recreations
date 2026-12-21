@@ -42,8 +42,24 @@ regenerate the title assets and check the timing model with:
 ```sh
 python3 tools/fceux/extract_title.py "Hudson's Adventure Island (USA).nes"
 python3 tools/fceux/verify_title.py "Hudson's Adventure Island (USA).nes"
+python3 tools/fceux/verify_title_fan.py "Hudson's Adventure Island (USA).nes"
 ```
 
-The first command overwrites `assets/title/`. Capture implementation and
-import instructions are documented in `gml/title/README.md`. These checks do
-not execute GameMaker code.
+The first command overwrites `assets/title/`, including the original reference
+art in `assets/title/original/`. The default fan title says REIMAGINED and
+A FAN PROJECT BY KIWITASTICSTREAMER; see `gml/title/README.md` for custom wording and import
+instructions. The first verifier checks the original timing model against
+FCEUX; the second checks the fan edits. Neither executes GameMaker code.
+
+## AREA/ROUND intro extraction and checks
+
+With the same core and Pillow:
+
+```sh
+python3 tools/fceux/extract_area_intro.py "Hudson's Adventure Island (USA).nes"
+python3 tools/fceux/verify_area_intro.py "Hudson's Adventure Island (USA).nes"
+```
+
+The extractor overwrites `assets/area_intro/`. See `gml/area_intro/README.md`
+for import and title-handoff instructions. The verifier compares a Python
+model, not actual GML execution.

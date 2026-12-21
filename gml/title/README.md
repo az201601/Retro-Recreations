@@ -2,8 +2,12 @@
 
 This is a transfer kit, **not a GameMaker project**. The graphics and sound
 were captured from the supplied USA ROM with the headless FCEUX Libretro core.
-The supplied `title_reference.png` is a visual reference; do not import it as
-one of the sprites below.
+The active title removes HUDSON'S, the trademark mark and the original
+copyright/licensing lines; it adds **REIMAGINED** and **A FAN PROJECT BY KIWITASTICSTREAMER** using
+the original game's 8×8 lettering and title-text palette. The supplied
+`title_reference.png` is a visual reference, not a sprite to import.
+`assets/title/original/` preserves the unmodified source images for emulator
+comparison; do not import those into the fan title.
 
 ## Import into your project
 
@@ -25,10 +29,17 @@ one of the sprites below.
    | `spr_title_walk_left` | `spr_title_walk_left_strip.png` (128×32 strip) |
    | `spr_title_walk_right` | `spr_title_walk_right_strip.png` (128×32 strip) |
 
+   **Already imported the earlier title kit?** Reimport both `spr_title_art.png`
+   and `spr_title_art_transition.png` into their existing sprite resources.
+   Both were changed so the old wording does not reappear during the transition.
+   No title Draw, Step, animation, score or audio changes are needed.
+
 3. Create a sound named `snd_title` from `assets/title/snd_title.wav`. Use
    the new audio engine. It is a 44.1 kHz mono capture, played **once**, not
    looped: the original tune ends while the title continues to wait.
-4. Create an object named `obj_title`, with **no assigned sprite**, and place
+4. First import the AREA/ROUND introduction resources and `obj_area_intro`
+   using `gml/area_intro/README.md`; the new-game handoff references it.
+5. Create an object named `obj_title`, with **no assigned sprite**, and place
    one instance at (0, 0) in `rm_title`. Copy the contents of these files into
    the corresponding object events:
 
@@ -53,10 +64,9 @@ one of the sprites below.
 - After **2,048 idle frames** following arrival or Select, the original
   transitions to its attract sequence. Start and attract both display the
   measured two-frame transition before the handoff.
-- The AREA/ROUND introduction, gameplay, and demo playback are **not built
-  yet**. For now both User Defined events are empty and the screen stays black.
-  Connect event 0 to the real new-game flow and event 1 to the demo once those
-  are implemented. No nonexistent rooms are referenced by the code.
+- User Defined event 0 now creates the AREA/ROUND introduction and removes
+  the title object. Gameplay is not built yet, so the intro ends on black.
+  User Defined event 1 remains an empty placeholder for attract/demo playback.
 - The two displayed score values are the captured zero-score graphics, not
   a dynamic score/high-score system yet. Gamepad support uses device slot 0.
 
@@ -77,14 +87,29 @@ not a hardware accuracy certification.
 `tools/fceux/extract_title.py` regenerates the PNGs and sound. It needs Pillow
 and the built core; it captures the first 25 seconds, preserving the whole
 one-shot title music. The source capture is dual-mono and the script verifies
-that before saving mono. The script deliberately replaces prior files in
-`assets/title/`.
+that before saving mono. It extracts the alphabet directly from the supplied
+ROM and checks sample glyphs against the emulator capture. The script
+**overwrites** prior files in `assets/title/`, including the original copies.
+To choose different wording using the same font, for example:
 
-`tools/fceux/verify_title.py` compares a Python model of the supplied timing
-and reconstructed images with selected FCEUX frames for the normal intro,
-early skip, Start, and Select. It masks the emulator's temporary OSD. This is
-not a GameMaker runtime test: **the GML still needs testing in your installed
-GMS 1.4.1760**. On this machine the 59 sampled frames matched.
+```sh
+python3 tools/fceux/extract_title.py "Hudson's Adventure Island (USA).nes" \
+  --subtitle "REMAKE" --fan-line "A FAN PROJECT" \
+  --fan-by-line "BY KIWITASTICSTREAMER"
+```
+
+Each line accepts up to 32 letters A–Z and spaces, and is centered. After
+regenerating, reimport both title art sprites. The default wording is
+`REIMAGINED` / `A FAN PROJECT` / `BY KIWITASTICSTREAMER`. The credit uses
+two centered lines to fit the original 256-pixel screen.
+
+`tools/fceux/verify_title.py` compares the **unmodified source** title and a
+Python timing model with FCEUX for the intro, early skip, Start, and Select.
+It masks the emulator's temporary OSD; the 59 sampled frames matched.
+`tools/fceux/verify_title_fan.py` separately checks the edited title, original
+ROM glyph pixels, unchanged logo and both normal/transition images. Pass its
+`--subtitle`, `--fan-line` and `--fan-by-line` options if using custom wording. Neither script
+runs GameMaker: **the GML still needs testing in GMS 1.4.1760**.
 
 The ROM used for these captures has SHA-256
 `b5cb5eb40e5926403be364bd151ef98fa433a5aa82b24470e483f2fd90f48956`.
