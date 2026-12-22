@@ -1,0 +1,79 @@
+{
+  "tile_size": 8,
+  "palette_index_bg": 0,
+  "chars": {
+    "1": {
+      "tile": 14,
+      "subimage": 8
+    },
+    "2": {
+      "tile": 69,
+      "subimage": 12
+    },
+    "P": {
+      "tile": 66,
+      "subimage": 9
+    },
+    "L": {
+      "tile": 7,
+      "subimage": 4
+    },
+    "A": {
+      "tile": 2,
+      "subimage": 1
+    },
+    "Y": {
+      "tile": 67,
+      "subimage": 10
+    },
+    "E": {
+      "tile": 10,
+      "subimage": 6
+    },
+    "R": {
+      "tile": 3,
+      "subimage": 2
+    },
+    "G": {
+      "tile": 68,
+      "subimage": 11
+    },
+    "M": {
+      "tile": 1,
+      "subimage": 0
+    },
+    "O": {
+      "tile": 5,
+      "subimage": 3
+    },
+    "T": {
+      "tile": 9,
+      "subimage": 5
+    },
+    "C": {
+      "tile": 11,
+      "subimage": 7
+    },
+    " ": {
+      "tile": 0,
+      "subimage": -1
+    }
+  },
+  "note": "Glyphs read from the live title frame (ASCII) and mapped via the known SMB strings '1 PLAYER GAME' / '2 PLAYER GAME'. Complete the font in GMS with the remaining letters/digits (and a CJK pixel font for \u5fd0\u5fd1\u7684\u5fc3).",
+  "strip_chars": [
+    "1",
+    "2",
+    "A",
+    "C",
+    "E",
+    "G",
+    "L",
+    "M",
+    "O",
+    "P",
+    "R",
+    "T",
+    "Y"
+  ],
+  "starter_chars": "12ACEGLMOPRTY"
+}
