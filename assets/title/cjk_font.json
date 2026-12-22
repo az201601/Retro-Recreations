@@ -1,0 +1,19 @@
+{
+  "glyphs": [
+    "忐",
+    "忑",
+    "的",
+    "心"
+  ],
+  "width": 16,
+  "height": 16,
+  "subimages": 4,
+  "ink": "white on transparent (matches SMB font pixel scale)",
+  "order_note": "subimage index == position in 'glyphs' list (忐=0, 忑=1, 的=2, 心=3)",
+  "codepoints": {
+    "忐": 24528,
+    "忑": 24529,
+    "的": 30340,
+    "心": 24515
+  }
+}

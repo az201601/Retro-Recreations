@@ -1,0 +1,30 @@
+SMB TITLE SCREEN -- extracted nametable + palette
+frame=90  grid=32x30  tiles=103  palette=12
+background tile id=0
+
+Non-background cells (col range per row), 0-indexed from top:
+  row  2 (y= 16): cols 3-28 (n=14)
+  row  3 (y= 24): cols 3-21 (n=13)
+  row  4 (y= 32): cols 5-26 (n=22)
+  row  5 (y= 40): cols 5-26 (n=22)
+  row  6 (y= 48): cols 5-26 (n=22)
+  row  7 (y= 56): cols 5-26 (n=22)
+  row  8 (y= 64): cols 5-26 (n=22)
+  row  9 (y= 72): cols 5-26 (n=22)
+  row 10 (y= 80): cols 5-26 (n=22)
+  row 11 (y= 88): cols 5-26 (n=22)
+  row 12 (y= 96): cols 5-26 (n=22)
+  row 13 (y=104): cols 5-26 (n=22)
+  row 14 (y=112): cols 5-26 (n=22)
+  row 15 (y=120): cols 13-26 (n=13)
+  row 18 (y=144): cols 9-23 (n=12)
+  row 20 (y=160): cols 11-23 (n=11)
+  row 21 (y=168): cols 4-5 (n=2)
+  row 22 (y=176): cols 3-6 (n=4)
+  row 23 (y=184): cols 2-22 (n=16)
+  row 24 (y=192): cols 1-29 (n=14)
+  row 25 (y=200): cols 0-30 (n=18)
+  row 26 (y=208): cols 0-31 (n=32)
+  row 27 (y=216): cols 0-31 (n=32)
+  row 28 (y=224): cols 0-31 (n=32)
+  row 29 (y=232): cols 0-31 (n=32)
