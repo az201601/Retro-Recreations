@@ -50,6 +50,26 @@ chr_tiles = decode_chr(ROM.read_bytes()[16 + 2 * 16384:16 + 2 * 16384 + 8192])
 pal = np.array(palette, dtype=np.uint8)
 NR, NC = nt.shape
 
+# ---- FCEUX OSD contamination fix ----
+# The headless FCEUX frame can carry overlay pixels (its "Power on" OSD) inside
+# a title tile. Real title tiles are always ROM CHR tiles (ink mask identical,
+# bg = palette index 4), so any tile whose ink mask matches no CHR tile was
+# contaminated. Replace it with the nearest CHR tile, keeping its ink colour.
+BG_IDX = 4
+chr_ink = chr_tiles != 0
+for i, t in enumerate(tiles):
+    mask = t != BG_IDX
+    if any(np.array_equal(mask, chr_ink[k]) for k in range(chr_ink.shape[0])):
+        continue
+    dists = (mask ^ chr_ink).sum(axis=(1, 2))
+    k = int(dists.argmin())
+    inks = t[mask]
+    ink_idx = int(np.bincount(inks).argmax()) if inks.size else 0
+    fixed = np.where(chr_ink[k], ink_idx, BG_IDX).astype(np.int32)
+    print(f"OSD fix: title tile {i} -> CHR tile {k} (ink={ink_idx}, {int(dists[k])} px changed)")
+    tiles[i] = fixed
+    (A / "tiles.json").write_text(json.dumps([tt.flatten().tolist() for tt in tiles]))
+
 # ---- atlas strip (title tiles; subimage index == tile id) ----
 atlas = np.zeros((8, len(tiles) * 8, 3), dtype=np.uint8)
 for i, t in enumerate(tiles):
