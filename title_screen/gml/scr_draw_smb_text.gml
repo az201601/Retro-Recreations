@@ -4,6 +4,7 @@
 /// Usage in Draw event:
 ///   scr_draw_smb_text("WORLD 1-1", 88, 80);
 ///
+/// Requires global.smb_charset to be initialized before calling. obj_title_Create.gml does this.
 /// Layout model (authentic NES font tiles):
 ///   - Each character advances x by 8 pixels (fixed NES tile grid).
 ///   - Spaces (" ") draw nothing and just advance x by 8 pixels.
@@ -16,10 +17,6 @@ var s, xx, yy, i, ch, idx;
 s  = argument0;
 xx = argument1;
 yy = argument2;
-
-if (!variable_global_exists("smb_charset")) {
-    global.smb_charset = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-";
-}
 
 for (i = 1; i <= string_length(s); i += 1) {
     ch = string_char_at(s, i);
