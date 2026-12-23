@@ -1,22 +1,66 @@
-/// scr_w1_draw_hill(x, ground_y, pixel_width, pixel_height)
-/// Layered green hill using 8px horizontal steps.
+/// scr_w1_draw_hill(x, ground_y, requested_width, requested_height)
+/// Original World 1-1 hill patterns assembled from BG CHR tiles in palette 0.
 
-var x, base_y, width_px, height_px, rows, row, span, left, top_y;
+var x, base_y, requested_height;
 x = argument0;
 base_y = argument1;
-width_px = argument2;
-height_px = argument3;
-rows = floor(height_px / 8);
-for (row = 0; row < rows; row += 1) {
-    span = floor(width_px * (rows - row) / rows);
-    left = x + floor((width_px - span) / 2);
-    top_y = base_y - (row + 1) * 8;
-    draw_set_color(make_color_rgb(0, 80, 0));
-    draw_rectangle(left, top_y, left + span - 1, top_y + 7, false);
-    if (span > 8) {
-        draw_set_color(make_color_rgb(0, 170, 0));
-        draw_rectangle(left + 2, top_y + 1, left + span - 3, top_y + 6, false);
-        draw_set_color(make_color_rgb(130, 211, 16));
-        draw_rectangle(left + 3, top_y + 1, left + floor(span / 2) - 1, top_y + 2, false);
-    }
+requested_height = argument3;
+draw_set_color(c_white);
+draw_set_alpha(1);
+
+if (requested_height <= 32) {
+    // 48x24 hill variant (tiles from the next nametable page).
+    scr_w1_draw_bg_chr(49, x + 16, base_y - 24, 0);
+    scr_w1_draw_bg_chr(50, x + 24, base_y - 24, 0);
+
+    scr_w1_draw_bg_chr(48, x + 8, base_y - 16, 0);
+    scr_w1_draw_bg_chr(38, x + 16, base_y - 16, 0);
+    scr_w1_draw_bg_chr(52, x + 24, base_y - 16, 0);
+    scr_w1_draw_bg_chr(51, x + 32, base_y - 16, 0);
+
+    scr_w1_draw_bg_chr(48, x, base_y - 8, 0);
+    scr_w1_draw_bg_chr(38, x + 8, base_y - 8, 0);
+    scr_w1_draw_bg_chr(38, x + 16, base_y - 8, 0);
+    scr_w1_draw_bg_chr(38, x + 24, base_y - 8, 0);
+    scr_w1_draw_bg_chr(38, x + 32, base_y - 8, 0);
+    scr_w1_draw_bg_chr(51, x + 40, base_y - 8, 0);
+} else {
+    // 80x40 hill variant from the opening screen.
+    scr_w1_draw_bg_chr(49, x + 32, base_y - 40, 0);
+    scr_w1_draw_bg_chr(50, x + 40, base_y - 40, 0);
+
+    scr_w1_draw_bg_chr(48, x + 24, base_y - 32, 0);
+    scr_w1_draw_bg_chr(38, x + 32, base_y - 32, 0);
+    scr_w1_draw_bg_chr(52, x + 40, base_y - 32, 0);
+    scr_w1_draw_bg_chr(51, x + 48, base_y - 32, 0);
+
+    scr_w1_draw_bg_chr(48, x + 16, base_y - 24, 0);
+    scr_w1_draw_bg_chr(38, x + 24, base_y - 24, 0);
+    scr_w1_draw_bg_chr(38, x + 32, base_y - 24, 0);
+    scr_w1_draw_bg_chr(38, x + 40, base_y - 24, 0);
+    scr_w1_draw_bg_chr(38, x + 48, base_y - 24, 0);
+    scr_w1_draw_bg_chr(51, x + 56, base_y - 24, 0);
+
+    scr_w1_draw_bg_chr(48, x + 8, base_y - 16, 0);
+    scr_w1_draw_bg_chr(38, x + 16, base_y - 16, 0);
+    scr_w1_draw_bg_chr(52, x + 24, base_y - 16, 0);
+    scr_w1_draw_bg_chr(38, x + 32, base_y - 16, 0);
+    scr_w1_draw_bg_chr(38, x + 40, base_y - 16, 0);
+    scr_w1_draw_bg_chr(52, x + 48, base_y - 16, 0);
+    scr_w1_draw_bg_chr(38, x + 56, base_y - 16, 0);
+    scr_w1_draw_bg_chr(51, x + 64, base_y - 16, 0);
+
+    scr_w1_draw_bg_chr(48, x, base_y - 8, 0);
+    scr_w1_draw_bg_chr(38, x + 8, base_y - 8, 0);
+    scr_w1_draw_bg_chr(38, x + 16, base_y - 8, 0);
+    scr_w1_draw_bg_chr(38, x + 24, base_y - 8, 0);
+    scr_w1_draw_bg_chr(38, x + 32, base_y - 8, 0);
+    scr_w1_draw_bg_chr(38, x + 40, base_y - 8, 0);
+    scr_w1_draw_bg_chr(38, x + 48, base_y - 8, 0);
+    scr_w1_draw_bg_chr(38, x + 56, base_y - 8, 0);
+    scr_w1_draw_bg_chr(38, x + 64, base_y - 8, 0);
+    scr_w1_draw_bg_chr(51, x + 72, base_y - 8, 0);
 }
+
+draw_set_color(c_white);
+draw_set_alpha(1);

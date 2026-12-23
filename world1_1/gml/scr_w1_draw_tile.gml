@@ -1,4 +1,5 @@
 /// scr_w1_draw_tile(x, y, tile_id)
+/// Draw original NES World 1-1 16x16 tiles from the ROM-derived CHR sprite strips.
 
 var x, y, tile, cx, cy, bump;
 x = argument0;
@@ -12,68 +13,55 @@ if (global.w1_bump_timer > 0 && cx == global.w1_bump_x && cy == global.w1_bump_y
 }
 y += bump;
 
+draw_set_alpha(1);
+draw_set_color(c_white);
+
 if (tile == 1) {
-    scr_w1_draw_brick(x, y);
-    if (cy == 13) {
-        draw_set_color(make_color_rgb(0, 170, 0));
-        draw_rectangle(x, y, x + 15, y + 1, false);
-        draw_set_color(make_color_rgb(130, 211, 16));
-        draw_rectangle(x + 2, y, x + 6, y + 1, false);
-        draw_rectangle(x + 11, y, x + 14, y + 1, false);
-    }
+    // Ground: B4/B5 over B6/B7, palette 1. The CHR has the original grass lip.
+    scr_w1_draw_bg_chr(180, x, y, 1);
+    scr_w1_draw_bg_chr(181, x + 8, y, 1);
+    scr_w1_draw_bg_chr(182, x, y + 8, 1);
+    scr_w1_draw_bg_chr(183, x + 8, y + 8, 1);
 } else if (tile == 2 || tile == 9) {
+    // Bricks and staircase blocks share the original brick tile.
     scr_w1_draw_brick(x, y);
 } else if (tile == 3 || tile == 12) {
-    draw_set_color(make_color_rgb(92, 42, 0));
-    draw_rectangle(x, y, x + 15, y + 15, false);
-    draw_set_color(make_color_rgb(255, 166, 36));
-    draw_rectangle(x + 1, y + 1, x + 14, y + 14, false);
-    draw_set_color(make_color_rgb(255, 213, 88));
-    draw_rectangle(x + 2, y + 2, x + 13, y + 4, false);
-    draw_set_color(make_color_rgb(255, 238, 150));
-    draw_rectangle(x + 6, y + 4, x + 10, y + 5, false);
-    draw_rectangle(x + 10, y + 6, x + 11, y + 8, false);
-    draw_rectangle(x + 7, y + 8, x + 10, y + 9, false);
-    draw_rectangle(x + 8, y + 10, x + 9, y + 11, false);
-    draw_rectangle(x + 8, y + 13, x + 9, y + 14, false);
-    if (tile == 12) {
-        draw_set_color(make_color_rgb(255, 242, 170));
-        draw_rectangle(x + 1, y + 1, x + 2, y + 2, false);
-    }
+    // Question block (and the special 1-up question block), palette 3.
+    scr_w1_draw_bg_chr(83, x, y, 3);
+    scr_w1_draw_bg_chr(84, x + 8, y, 3);
+    scr_w1_draw_bg_chr(85, x, y + 8, 3);
+    scr_w1_draw_bg_chr(86, x + 8, y + 8, 3);
 } else if (tile == 4) {
-    draw_set_color(make_color_rgb(61, 37, 9));
-    draw_rectangle(x, y, x + 15, y + 15, false);
-    draw_set_color(make_color_rgb(156, 111, 40));
-    draw_rectangle(x + 1, y + 1, x + 14, y + 14, false);
-    draw_set_color(make_color_rgb(102, 68, 25));
-    draw_rectangle(x + 3, y + 3, x + 12, y + 5, false);
-    draw_rectangle(x + 3, y + 10, x + 12, y + 12, false);
-} else if (tile == 5 || tile == 6) {
-    draw_set_color(make_color_rgb(0, 70, 0));
-    draw_rectangle(x, y, x + 15, y + 15, false);
-    draw_set_color(make_color_rgb(0, 145, 0));
-    draw_rectangle(x + 2, y + 2, x + 14, y + 14, false);
-    draw_set_color(make_color_rgb(130, 211, 16));
-    if (tile == 5) {
-        draw_rectangle(x + 3, y + 2, x + 6, y + 14, false);
-        draw_rectangle(x + 1, y + 2, x + 15, y + 5, false);
-    } else {
-        draw_rectangle(x + 9, y + 2, x + 12, y + 14, false);
-        draw_rectangle(x, y + 2, x + 14, y + 5, false);
-    }
-} else if (tile == 7 || tile == 8) {
-    draw_set_color(make_color_rgb(0, 76, 0));
-    draw_rectangle(x, y, x + 15, y + 15, false);
-    draw_set_color(make_color_rgb(0, 145, 0));
-    if (tile == 7) {
-        draw_rectangle(x + 2, y, x + 14, y + 15, false);
-        draw_set_color(make_color_rgb(130, 211, 16));
-        draw_rectangle(x + 4, y, x + 7, y + 15, false);
-    } else {
-        draw_rectangle(x + 1, y, x + 13, y + 15, false);
-        draw_set_color(make_color_rgb(130, 211, 16));
-        draw_rectangle(x + 9, y, x + 12, y + 15, false);
-    }
+    // Used block: CHR 0x57-0x5A in BG palette 3.
+    scr_w1_draw_bg_chr(87, x, y, 3);
+    scr_w1_draw_bg_chr(88, x + 8, y, 3);
+    scr_w1_draw_bg_chr(89, x, y + 8, 3);
+    scr_w1_draw_bg_chr(90, x + 8, y + 8, 3);
+} else if (tile == 5) {
+    // Pipe top, left half (four 8x8 CHR cells).
+    scr_w1_draw_bg_chr(96, x, y, 0);
+    scr_w1_draw_bg_chr(97, x + 8, y, 0);
+    scr_w1_draw_bg_chr(100, x, y + 8, 0);
+    scr_w1_draw_bg_chr(101, x + 8, y + 8, 0);
+} else if (tile == 6) {
+    // Pipe top, right half.
+    scr_w1_draw_bg_chr(98, x, y, 0);
+    scr_w1_draw_bg_chr(99, x + 8, y, 0);
+    scr_w1_draw_bg_chr(102, x, y + 8, 0);
+    scr_w1_draw_bg_chr(103, x + 8, y + 8, 0);
+} else if (tile == 7) {
+    // Repeating pipe body, left half.
+    scr_w1_draw_bg_chr(104, x, y, 0);
+    scr_w1_draw_bg_chr(105, x + 8, y, 0);
+    scr_w1_draw_bg_chr(104, x, y + 8, 0);
+    scr_w1_draw_bg_chr(105, x + 8, y + 8, 0);
+} else if (tile == 8) {
+    // Repeating pipe body, right half.
+    scr_w1_draw_bg_chr(38, x, y, 0);
+    scr_w1_draw_bg_chr(106, x + 8, y, 0);
+    scr_w1_draw_bg_chr(38, x, y + 8, 0);
+    scr_w1_draw_bg_chr(106, x + 8, y + 8, 0);
 }
 
 draw_set_color(c_white);
+draw_set_alpha(1);

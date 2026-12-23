@@ -7,13 +7,16 @@ draw_set_alpha(1);
 draw_set_color(make_color_rgb(93, 150, 255));
 draw_rectangle(view_xview[0], 0, view_xview[0] + 255, 239, false);
 
-// Clouds, hills, and bushes are deterministic scenery so this stays reproducible.
-scr_w1_draw_cloud(48, 40);
-scr_w1_draw_cloud(200, 64);
-scr_w1_draw_cloud(400, 48);
-scr_w1_draw_cloud(640, 32);
-scr_w1_draw_cloud(832, 56);
-scr_w1_draw_cloud(1024, 40);
+// Deterministic scenery uses the original World 1-1 CHR tiles and palette groups.
+// The first screen is aligned to the ROM reference: cloud x=136, hill x=0, bush x=184.
+scr_w1_draw_cloud(136, 48);
+scr_w1_draw_cloud(312, 32);
+scr_w1_draw_cloud(440, 48);
+scr_w1_draw_cloud(472, 48);
+scr_w1_draw_cloud(584, 32);
+scr_w1_draw_cloud(616, 32);
+scr_w1_draw_cloud(904, 48);
+scr_w1_draw_cloud(1112, 56);
 scr_w1_draw_cloud(1232, 56);
 scr_w1_draw_cloud(1424, 32);
 scr_w1_draw_cloud(1632, 48);
@@ -25,37 +28,37 @@ scr_w1_draw_cloud(2800, 40);
 scr_w1_draw_cloud(3056, 56);
 scr_w1_draw_cloud(3296, 32);
 
-scr_w1_draw_hill(0, 208, 64, 40);
-scr_w1_draw_hill(176, 208, 80, 48);
-scr_w1_draw_hill(528, 208, 96, 48);
-scr_w1_draw_hill(832, 208, 64, 32);
+scr_w1_draw_hill(0, 208, 80, 40);
+scr_w1_draw_hill(256, 208, 48, 24);
+scr_w1_draw_hill(776, 208, 64, 32);
 scr_w1_draw_hill(1168, 208, 80, 40);
 scr_w1_draw_hill(1680, 208, 96, 48);
 scr_w1_draw_hill(2320, 208, 80, 40);
 scr_w1_draw_hill(2784, 208, 96, 48);
 scr_w1_draw_hill(3008, 208, 64, 32);
 
-scr_w1_draw_bush(280, 208, 40);
-scr_w1_draw_bush(720, 208, 48);
+scr_w1_draw_bush(184, 208, 64);
+scr_w1_draw_bush(384, 208, 40);
+scr_w1_draw_bush(656, 208, 48);
 scr_w1_draw_bush(1000, 208, 40);
 scr_w1_draw_bush(1440, 208, 48);
 scr_w1_draw_bush(1872, 208, 40);
 scr_w1_draw_bush(2584, 208, 48);
 scr_w1_draw_bush(3104, 208, 40);
 
-// Small brick castle at the far end. Ground tiles are drawn over its bottom edge below.
+// Far-end castle uses the same original ROM brick tile as the course blocks.
 castle_x = global.w1_castle_x;
-draw_set_color(make_color_rgb(79, 36, 0));
-draw_rectangle(castle_x, 160, castle_x + 63, 207, false);
-draw_set_color(make_color_rgb(203, 77, 12));
-draw_rectangle(castle_x + 3, 166, castle_x + 60, 207, false);
-draw_rectangle(castle_x + 5, 152, castle_x + 19, 166, false);
-draw_rectangle(castle_x + 24, 144, castle_x + 39, 166, false);
-draw_rectangle(castle_x + 44, 152, castle_x + 58, 166, false);
-draw_set_color(make_color_rgb(92, 42, 0));
-draw_rectangle(castle_x + 3, 178, castle_x + 60, 180, false);
-draw_rectangle(castle_x + 18, 166, castle_x + 20, 207, false);
-draw_rectangle(castle_x + 39, 166, castle_x + 41, 207, false);
+draw_set_color(c_white);
+for (i = 0; i < 4; i += 1) {
+    scr_w1_draw_brick(castle_x + i * 16, 160);
+    scr_w1_draw_brick(castle_x + i * 16, 176);
+    scr_w1_draw_brick(castle_x + i * 16, 192);
+}
+scr_w1_draw_brick(castle_x, 144);
+scr_w1_draw_brick(castle_x + 24, 144);
+scr_w1_draw_brick(castle_x + 48, 144);
+
+// Keep the castle doorway open over the tiled masonry.
 draw_set_color(c_black);
 draw_ellipse(castle_x + 25, 185, castle_x + 39, 207, false);
 draw_rectangle(castle_x + 25, 196, castle_x + 39, 207, false);
