@@ -7,6 +7,12 @@ tools/out/
 # Python cache
 __pycache__/
 *.py[cod]
+.venv/
+
+# Local FCEUX gameplay research captures (regenerable)
+captures/world1_scratch/
+captures/smb_ref/world1_*.png
+captures/smb_ref/teleport*.png
 
 # Emulator build artifacts
 tools/emu/fceumm_headless
