@@ -82,6 +82,8 @@ The PNG files are exactly `spr_coin.png` (`32x8`, 4 cells) and `spr_smb_font.png
 4. Paste it into GMS's script code window (`Ctrl+V`), **replacing** everything that was there by default.
 5. Click the green checkmark (or `File > Save`) to close.
 
+**Required initialization:** `obj_title_Create.gml` sets `global.smb_charset` once. GMS runs the Create event before the first Draw event, so this helper uses that value directly. Do not add a `variable_global_exists` guard; GMS 1.4.1760 marks that function obsolete.
+
 **What this script does:** `scr_draw_smb_text(text, x, y)` draws any string of `0-9`, `A-Z`, `a-z`, `-` (space `' '` leaves an 8px blank) using **`spr_smb_font`** on an **8px grid**, just like NES nametable font tiles:
 - `'0'..'9'` -> subimages `0..9`
 - `'A'..'Z'` -> subimages `10..35`
@@ -220,7 +222,7 @@ By default GMS 1.4 uses an application surface of room size (`256x240`) and scal
 
 All assets are scale-1 extractions from a fresh FCEUX v2.6.6 run of the real ROM, and we verified two ways:
 1. **`tools/verify_title_assets.py`** loads the PNGs from `title_screen/assets/` and draws them with GML-equivalent `draw_sprite` subimage logic.
-2. **`tools/verify_title_gml.py`** parses and **executes the actual text of the 4 `.gml` files** in `title_screen/gml/` (including `for` loop, `string_char_at`, `string_pos`, `keyboard_check_pressed`, `variable_global_exists`, and `room_goto`) and compares their Draw output against fresh FCEUX screenshots.
+2. **`tools/verify_title_gml.py`** parses and **executes the actual text of the 4 `.gml` files** in `title_screen/gml/` (including `for` loops, `string_char_at`, `string_pos`, `keyboard_check_pressed`, and `room_goto`) and compares their Draw output against fresh FCEUX screenshots.
 
 **Verified results:**
 - Title 1P in all 3 coin shimmer phases (`0x27`, `0x17`, `0x07`) and title 2P after SELECT: **0 pixel differences** vs FCEUX for sky, board, HUD, menu, `TOP- 000000`, hills, bush, ground, Mario, cursor and coin; copyright area in `spr_bg_title.png` is **100% pure sky `(93,150,255)`**; `"Kiwi Edition"` and credit occupy only their intended clean regions above.

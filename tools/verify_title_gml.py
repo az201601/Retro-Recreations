@@ -204,7 +204,6 @@ class Interp:
             "string_char_at": lambda s, idx: s[int(idx) - 1],
             "string_pos": lambda sub, s: s.find(sub) + 1,  # Python find returns -1 -> +1 = 0 (GML not-found = 0)
             "keyboard_check_pressed": lambda key: (key in self.pressed),
-            "variable_global_exists": lambda name: (("g_" + name) in self.inst),
             "make_color_rgb": lambda r, g, b: (int(r), int(g), int(b)),
             "draw_set_alpha": lambda a: None,
             "draw_set_color": self._set_color,
