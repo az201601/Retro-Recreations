@@ -93,6 +93,7 @@ Retro-Recreations/
 - Python 3.11+（仅标准库，无第三方依赖）
 - GameMaker Studio **1.4.1760**（Windows，官方旧版；GMS2 不兼容 `.gmx` 格式）
 - （可选）FCEUX / Mesen / BizHawk 用于动态验证（断点、PPU 查看器、CHR 查看器）
+- 无头 FCEUX（FCEUmm libretro 核心）+ 通用 ROM 素材提取（图块 / 精灵 / 音频 / PPU 运行时转储）：见 [`tools/fceux/README.md`](tools/fceux/README.md)，`tools/fceux/install.sh` 一键构建
 
 ## 免责
 

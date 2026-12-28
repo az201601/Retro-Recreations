@@ -1,0 +1,221 @@
+diff --git a/src/drivers/libretro/libretro.c b/src/drivers/libretro/libretro.c
+index 0fd322d..dbf815d 100644
+--- a/src/drivers/libretro/libretro.c
++++ b/src/drivers/libretro/libretro.c
+@@ -281,6 +281,11 @@ static unsigned libretro_msg_interface_version = 0;
+ const size_t PPU_BIT = 1ULL << 31ULL;
+ 
+ extern uint8_t NTARAM[0x800], PALRAM[0x20], SPRAM[0x100], PPU[4];
++extern uint8_t *VPage[8];
++extern uint8_t *vnapage[4];
++extern uint8_t XOffset;
++extern uint32_t TempAddr, RefreshAddr;
++extern int scanline;
+ 
+ /* overclock the console by adding dummy scanlines to PPU loop
+  * disables DMC DMA and WaveHi filling for these dummies
+@@ -4525,6 +4530,50 @@ unsigned retro_get_region(void)
+    return FSettings.PAL ? RETRO_REGION_PAL : RETRO_REGION_NTSC;
+ }
+ 
++/* ---- Retro-Recreations headless asset tools: read-only debug outputs ----
++ * Custom ids for retro_get_memory_data()/retro_get_memory_size().
++ * Reading them never changes emulation.
++ *   100: 0x2000 bytes, pattern tables $0000-$1FFF as currently mapped
++ *        (gathered through VPage, so mapper bank switches are reflected)
++ *   101: 0x1000 bytes, logical nametables 0-3 (1 KiB each via vnapage)
++ *   102: 0x20 bytes, PALRAM
++ *   103: 0x100 bytes, sprite RAM (OAM)
++ *   104: 16 bytes PPU state: PPU0..PPU3, XOffset, TempAddr lo/hi,
++ *        RefreshAddr lo/hi, scanline lo/hi, 5 reserved (zero) bytes
++ *   105: APU write log: u16LE count + up to 2048 (reg, value) pairs,
++ *        reg = CPU address - $4000 ($00-$17 covers $4000-$4017)
++ *   Reading id 106 clears the APU log (returns NULL, size 0).
++ */
++#define FCEUDBG_CHR      100
++#define FCEUDBG_NT       101
++#define FCEUDBG_PAL      102
++#define FCEUDBG_OAM      103
++#define FCEUDBG_PPUSTATE 104
++#define FCEUDBG_APULOG   105
++#define FCEUDBG_APUCLR   106
++#define FCEUDBG_APU_MAX  2048
++
++static uint8_t fceudbg_chr[0x2000];
++static uint8_t fceudbg_nt[0x1000];
++static uint8_t fceudbg_ppustate[16];
++static uint8_t fceudbg_apu[2 + 2 * FCEUDBG_APU_MAX];
++static unsigned fceudbg_apu_n = 0;
++
++void FCEUDebug_LogAPU(uint32_t A, uint8_t V);
++
++void FCEUDebug_LogAPU(uint32_t A, uint8_t V)
++{
++   if (A < 0x4000 || A > 0x4017)
++      return;
++   if (fceudbg_apu_n >= FCEUDBG_APU_MAX)
++      return;
++   fceudbg_apu[2 + fceudbg_apu_n * 2]     = (uint8_t)(A - 0x4000);
++   fceudbg_apu[2 + fceudbg_apu_n * 2 + 1] = V;
++   fceudbg_apu_n++;
++   fceudbg_apu[0] = (uint8_t)(fceudbg_apu_n & 0xFF);
++   fceudbg_apu[1] = (uint8_t)((fceudbg_apu_n >> 8) & 0xFF);
++}
++
+ void *retro_get_memory_data(unsigned type)
+ {
+    uint8_t* data;
+@@ -4544,6 +4593,71 @@ void *retro_get_memory_data(unsigned type)
+       case RETRO_MEMORY_SYSTEM_RAM:
+          data = RAM;
+          break;
++      case FCEUDBG_CHR:
++         if (!GameInfo)
++         {
++            data = NULL;
++            break;
++         }
++         {
++            unsigned a;
++            for (a = 0; a < 0x2000; a++)
++               fceudbg_chr[a] = VPage[a >> 10][a];
++         }
++         data = fceudbg_chr;
++         break;
++      case FCEUDBG_NT:
++         if (!GameInfo)
++         {
++            data = NULL;
++            break;
++         }
++         {
++            int i;
++            for (i = 0; i < 4; i++)
++            {
++               if (vnapage[i])
++                  memcpy(fceudbg_nt + (size_t)i * 0x400, vnapage[i], 0x400);
++               else
++                  memset(fceudbg_nt + (size_t)i * 0x400, 0, 0x400);
++            }
++         }
++         data = fceudbg_nt;
++         break;
++      case FCEUDBG_PAL:
++         data = PALRAM;
++         break;
++      case FCEUDBG_OAM:
++         data = SPRAM;
++         break;
++      case FCEUDBG_PPUSTATE:
++         fceudbg_ppustate[0]  = PPU[0];
++         fceudbg_ppustate[1]  = PPU[1];
++         fceudbg_ppustate[2]  = PPU[2];
++         fceudbg_ppustate[3]  = PPU[3];
++         fceudbg_ppustate[4]  = XOffset;
++         fceudbg_ppustate[5]  = (uint8_t)(TempAddr & 0xFF);
++         fceudbg_ppustate[6]  = (uint8_t)((TempAddr >> 8) & 0xFF);
++         fceudbg_ppustate[7]  = (uint8_t)(RefreshAddr & 0xFF);
++         fceudbg_ppustate[8]  = (uint8_t)((RefreshAddr >> 8) & 0xFF);
++         fceudbg_ppustate[9]  = (uint8_t)(scanline & 0xFF);
++         fceudbg_ppustate[10] = (uint8_t)((scanline >> 8) & 0xFF);
++         fceudbg_ppustate[11] = 0;
++         fceudbg_ppustate[12] = 0;
++         fceudbg_ppustate[13] = 0;
++         fceudbg_ppustate[14] = 0;
++         fceudbg_ppustate[15] = 0;
++         data = fceudbg_ppustate;
++         break;
++      case FCEUDBG_APULOG:
++         data = fceudbg_apu;
++         break;
++      case FCEUDBG_APUCLR:
++         fceudbg_apu_n = 0;
++         fceudbg_apu[0] = 0;
++         fceudbg_apu[1] = 0;
++         data = NULL;
++         break;
+       default:
+          data = NULL;
+          break;
+@@ -4571,6 +4685,25 @@ size_t retro_get_memory_size(unsigned type)
+       case RETRO_MEMORY_SYSTEM_RAM:
+          size = 0x800;
+          break;
++      case FCEUDBG_CHR:
++         size = 0x2000;
++         break;
++      case FCEUDBG_NT:
++         size = 0x1000;
++         break;
++      case FCEUDBG_PAL:
++         size = 0x20;
++         break;
++      case FCEUDBG_OAM:
++         size = 0x100;
++         break;
++      case FCEUDBG_PPUSTATE:
++         size = 16;
++         break;
++      case FCEUDBG_APULOG:
++         size = sizeof(fceudbg_apu);
++         break;
++      case FCEUDBG_APUCLR:
+       default:
+          size = 0;
+          break;
+diff --git a/src/ppu.c b/src/ppu.c
+index e7b5fc8..0f4bb80 100644
+--- a/src/ppu.c
++++ b/src/ppu.c
+@@ -489,7 +489,11 @@ static DECLFW(B2007) {
+ 	A12_CHANGED(old);
+ }
+ 
++/* Retro-Recreations debug: OAM DMA is logged with the APU writes. */
++void FCEUDebug_LogAPU(uint32_t A, uint8_t V);
++
+ static DECLFW(B4014) {
++	FCEUDebug_LogAPU(A, V);
+ 	uint32_t t = V << 8;
+ 	int x;
+ 
+diff --git a/src/sound.c b/src/sound.c
+index a8e5f6f..76793cb 100644
+--- a/src/sound.c
++++ b/src/sound.c
+@@ -273,7 +273,11 @@ static void SQReload(int x, uint8_t V, int counted) {
+ 	EnvUnits[x].reloaddec = 1;
+ }
+ 
++/* Retro-Recreations debug: APU writes are logged for the asset tools. */
++void FCEUDebug_LogAPU(uint32_t A, uint8_t V);
++
+ static DECLFW(Write_PSG) {
++	FCEUDebug_LogAPU(A, V);
+ 	int counted = 0;
+ 
+ 	A &= 0x1F;
+@@ -360,6 +364,7 @@ static DECLFW(Write_PSG) {
+ }
+ 
+ static DECLFW(Write_DMCRegs) {
++	FCEUDebug_LogAPU(A, V);
+ 	A &= 0xF;
+ 
+ 	switch (A) {
+@@ -412,6 +417,7 @@ static DECLFW(Write_DMCRegs) {
+ }
+ 
+ static DECLFW(StatusWrite) {
++	FCEUDebug_LogAPU(A, V);
+ 	int x;
+ 
+ 	SoundSync();
+@@ -1124,6 +1130,7 @@ static void RDoNoise(void) {
+ }
+ 
+ static DECLFW(Write_IRQFM) {
++	FCEUDebug_LogAPU(A, V);
+ 	SoundSync();
+ 	V = (V & 0xC0) >> 6;
+ 	IRQFrameMode = V;
