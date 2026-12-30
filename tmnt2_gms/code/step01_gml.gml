@@ -1,17 +1,21 @@
 // =====================================================================
 // STEP 1 — Title screen + attract/demo cycle   (GameMaker Studio 1.4.1760)
 // Copy each block into the matching object / event.
-// Objects: obj_director (Persistent, placed ONLY in room_copyright)
+// Objects: obj_director (Persistent, placed ONLY in room_title)
 //          obj_attract_actor (created by the director, never placed)
 // Rooms must have Speed = 60 (GM1.4 defaults to 30!)
+//
+// The game starts directly on the TITLE screen. The original NES
+// copyright screen is intentionally NOT recreated in this project.
+// Flow: title -> black -> demo stages -> title -> ...
 // =====================================================================
 
 
 // ---------------------------------------------------------------------
 // obj_director :: Create
 // ---------------------------------------------------------------------
-scene       = "copyright";              // copyright -> title -> black -> demo -> title ...
-timer       = room_speed * 4.25;        // measured: copyright 255 frames @60fps
+scene       = "title";                  // title -> black -> demo -> title ...
+timer       = room_speed * 4.3;         // measured title attract timeout (258 frames @60fps)
 cursor_row  = 0;                        // 0 = "1 TURTLE", 1 = "2 TURTLES"
 global.players = 1;
 spawn_pending = false;                  // actor is spawned AFTER the room change (see Step)
@@ -33,17 +37,7 @@ demo_room[5] = room_demo_bossroom;  demo_time[5] = 22;  demo_actor[5] = spr_don_
 // ---------------------------------------------------------------------
 timer -= 1;
 
-if (scene == "copyright")
-{
-    if (timer <= 0)
-    {
-        room_goto(room_title);
-        scene = "title";
-        timer = room_speed * 4.3;       // measured title length
-        cursor_row = 0;
-    }
-}
-else if (scene == "title")
+if (scene == "title")
 {
     if (keyboard_check_pressed(vk_up))   cursor_row = 0;
     if (keyboard_check_pressed(vk_down)) cursor_row = 1;
@@ -125,9 +119,9 @@ if (scene == "title")
 
 // ---------------------------------------------------------------------
 // SCRIPT: StartDemoStage   (create a script resource with this code)
-// Called by the director. Spawns the placeholder walking actor.
-// Ground line y=200 is a Step-1 placeholder; real per-stage floor
-// heights are measured in the gameplay step.
+// Called by the director when a demo stage should start.
+// The actor itself is spawned by the director one step later, after
+// the room change (see spawn_pending in the Step event above).
 // ---------------------------------------------------------------------
 /// StartDemoStage()
 room_goto(demo_room[demo_index]);
