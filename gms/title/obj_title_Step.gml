@@ -16,11 +16,12 @@ if (menu_index != old_index) {
     sound_play(snd_menu_move);
 }
 
-// NES A / Start (Z / X / Space / Enter) confirms and advances
+// NES START / A (Z / X / Space / Enter) confirms and advances
 if (keyboard_check_pressed(ord("Z")) ||
     keyboard_check_pressed(ord("X")) ||
     keyboard_check_pressed(vk_space) ||
     keyboard_check_pressed(vk_return)) {
+    sound_play(snd_menu_confirm);
     global.player_count = menu_index + 1;
     room_goto(rm_char_select);
 }
