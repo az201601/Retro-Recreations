@@ -194,3 +194,108 @@ milestone.
 - [ ] `rm_title` first room, 256×240, black background, views disabled + 3× window scale (or view 256×240 → port 768×720 with "Visible when room starts" ticked)
 - [ ] `rm_char_select` second room with same scaling
 - [ ] F5 run: correct colours, no legal logos, no demo
+
+---
+
+# Milestone 2 — Character Select ("SELECT YOUR TURTLE")
+
+This replaces the placeholder from step 4 with the real screen.
+All files are in `assets/graphics/char_select/`, `assets/audio/char_select/`
+and `gms/char_select/` (`obj_char_select_*`).
+
+## 8. Import the 12 character-select sprites
+
+Right-click **Sprites → Create Sprite** for each file. Name each sprite
+**exactly** as in the left column, origin `(0,0)`, **Transparent** ticked.
+
+| Sprite name | File | Size |
+|---|---|---|
+| `spr_char_select_header` | `spr_char_select_header.png` | 143 × 7 |
+| `spr_char_select_frame` | `spr_char_select_frame.png` | 80 × 80 |
+| `spr_char_select_leo` | `spr_char_select_leo.png` | 64 × 64 |
+| `spr_char_select_leo_gray` | `spr_char_select_leo_gray.png` | 64 × 64 |
+| `spr_char_select_mikey` | `spr_char_select_mikey.png` | 64 × 64 |
+| `spr_char_select_mikey_gray` | `spr_char_select_mikey_gray.png` | 64 × 64 |
+| `spr_char_select_donnie` | `spr_char_select_donnie.png` | 64 × 64 |
+| `spr_char_select_donnie_gray` | `spr_char_select_donnie_gray.png` | 64 × 64 |
+| `spr_char_select_raph` | `spr_char_select_raph.png` | 64 × 64 |
+| `spr_char_select_raph_gray` | `spr_char_select_raph_gray.png` | 64 × 64 |
+| `spr_char_select_badge_1p` | `spr_char_select_badge_1p.png` | 25 × 28 |
+| `spr_char_select_badge_2p` | `spr_char_select_badge_2p.png` | 35 × 28 |
+
+> The `_gray` sprites are the unselected (grayscale) portraits; the plain
+> names are the colored (highlighted) versions. The badge sprites keep
+> their black fill opaque so they cover the frame corner correctly.
+
+## 9. Import the character-select sounds
+
+| Sound name | File | Trigger | Length |
+|---|---|---|---|
+| `bgm_char_select` | `bgm_char_select.wav` | music on room entry | 10.0 s |
+| `snd_char_move` | `snd_char_move.wav` | D-pad moves highlight | 0.25 s |
+| `snd_char_confirm` | `snd_char_confirm.wav` | A locks turtle | 0.40 s |
+
+For `bgm_char_select`, tick **Loop** in the sound properties (the code
+calls `sound_play` once on room entry). All three: **Volume = 1.0**,
+**Preload** ticked.
+
+## 10. Create the character-select object
+
+Right-click **Objects → Create Object**, name it **`obj_char_select`**
+(this replaces `obj_char_select_placeholder` — you can delete the
+placeholder object, or leave it unused). Add:
+
+| Event | Paste contents of |
+|---|---|
+| **Create** | `gms/char_select/obj_char_select_Create.gml` |
+| **Step** | `gms/char_select/obj_char_select_Step.gml` |
+| **Draw** | `gms/char_select/obj_char_select_Draw.gml` |
+
+Leave the object's Sprite as `<no sprite>` — the Draw event renders
+everything itself.
+
+Quick summary:
+
+- `Create`: disables interpolation, sets the four box positions, starts
+  P1 on Leonardo (and P2 on Michelangelo in 2P mode), starts the music.
+- `Step`: D-pad (arrows or WASD) moves the highlight in the 2×2 grid
+  with wrap-around and plays `snd_char_move`; `Z`/`X`/`Space`/`Enter`
+  plays `snd_char_confirm` and locks. In 2P mode P1 locks first, then
+  P2 moves and locks. `Esc`/`Backspace` returns to the title.
+- `Draw`: header at `(56,25)`, gold frames at `(40,40)`, `(136,40)`,
+  `(40,136)`, `(136,136)`, colored/gray portraits inside, and blinking
+  `1P`/`2P` badges (18 frames on, 18 off).
+
+## 11. Create the stage-intro placeholder room
+
+The character-select screen now leads to a third room (the real Stage 1
+intro is the next milestone):
+
+1. **Objects → Create Object** → **`obj_stage_placeholder`**, paste the
+   three files from `gms/stage_intro/`.
+2. **Rooms → Create Room** → **`rm_stage_intro`**, 256×240, black
+   background, same scaling as the other rooms. Place
+   `obj_stage_placeholder` at `(0,0)`.
+3. Room order: `rm_title`, `rm_char_select`, `rm_stage_intro`.
+4. In `rm_char_select`, **remove** `obj_char_select_placeholder` and
+   place **`obj_char_select`** at `(0,0)` instead.
+
+## 12. Test
+
+Press **F5**:
+
+- Title → confirm → character select with music playing.
+- D-pad moves the colored highlight (with wrap); `snd_char_move` plays.
+- `Z`/`X`/`Space`/`Enter` plays `snd_char_confirm`, blanks the portrait,
+  and goes to the stage placeholder showing the chosen turtle numbers.
+- In 2P mode: P1 picks, locks, then P2 picks and locks.
+- `Esc` returns to the title from either screen.
+
+## Checklist (Milestone 2)
+
+- [ ] 12 sprites imported with origin `(0,0)`, exact names
+- [ ] `bgm_char_select` (Loop ticked), `snd_char_move`, `snd_char_confirm` imported
+- [ ] `obj_char_select` with Create / Step / Draw code pasted
+- [ ] `rm_char_select` uses `obj_char_select` (placeholder removed)
+- [ ] `obj_stage_placeholder` + `rm_stage_intro` created, room order set
+- [ ] F5 run: music, highlight movement, badges, 1P and 2P flows all work

@@ -19,6 +19,16 @@ Use **FCEUX** (never JSNES — its red/blue channels are swapped).
   0.900 s), 44100 Hz mono 16-bit PCM, with no gain change.
 - `build_fceux.sh` — builds the headless FCEUX 2.2.3 SDL2/Lua extractor used
   here (with `--soundrecord` finalisation via a Lua `emu.quit()` helper).
+- `capture_char_select.lua` — FCEUX Lua script; dumps the five PPM captures
+  needed for the character-select sprites (each turtle highlighted, plus
+  the 2P badge frame).
+- `process_char_select.py` — Pillow script; splits the captures into GMS 1.4
+  sprites (header, frame, colored/gray portraits, 1P/2P badges) with
+  transparent black (badges keep opaque black fill).
+- `capture_char_select_audio.lua` — FCEUX Lua script; records baseline /
+  D-pad / A-press WAVs (edit `MODE`, run three times).
+- `extract_char_select_audio.py` — crops the BGM segment and isolates the
+  move/confirm SFX by subtracting the baseline WAV.
 
 ## Reproducing the title capture
 
@@ -36,6 +46,24 @@ fceux --sound 1 --soundrate 44100 --soundq 2 \
       --loadlua capture_cursor_sfx.lua \
       "../../Teenage Mutant Ninja Turtles II - The Arcade Game (USA).nes"
 python3 extract_cursor_sfx.py title_sfx_raw.wav ../../assets/audio/title
+```
+
+## Reproducing the character-select capture
+
+```bash
+fceux --sound 0 --loadlua capture_char_select.lua \
+  "../../Teenage Mutant Ninja Turtles II - The Arcade Game (USA).nes"
+python3 process_char_select.py <workdir> ../../assets/graphics/char_select
+```
+
+## Reproducing the character-select audio
+
+```bash
+# Edit MODE in capture_char_select_audio.lua (0, then 1, then 2),
+# recording cs_base.wav / cs_move.wav / cs_confirm.wav each time:
+fceux --sound 1 --soundrate 44100 --soundq 2 --soundrecord cs_base.wav \
+      --loadlua capture_char_select_audio.lua "<ROM>"
+python3 extract_char_select_audio.py <workdir> ../../assets/audio/char_select
 ```
 
 Notes:

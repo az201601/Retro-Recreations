@@ -83,5 +83,49 @@ Probing every NES button from a saved title state showed:
   length (44100 / 60.0988 = 733.80 samples/frame) with 5 ms padding and 5 ms
   edge fades.
 
-Character-select music starts around frame 430 once the title is confirmed;
-that and gameplay audio will be captured in a later milestone.
+## Character select ("SELECT YOUR TURTLE")
+
+Reached by confirming the title (START). Music starts at frame ~430.
+
+### Pixel map (256 × 240)
+
+| Element | Bounding box (x0,y0)-(x1,y1) | Size | Notes |
+|---|---|---|---|
+| Header `SELECT YOUR TURTLE` | (56,25)-(198,31) | 143×7 | → `spr_char_select_header.png` |
+| Gold frames (×4) | (40,40)-(119,119), (136,40)-(215,119), (40,136)-(119,215), (136,136)-(215,215) | 80×80 each | → `spr_char_select_frame.png` (border only, interior transparent) |
+| Portraits (×4, colored + gray) | interiors (48,48)-(111,111), (144,48)-(207,111), (48,144)-(111,207), (144,144)-(207,207) | 64×64 each | 0=Leonardo (katana), 1=Michelangelo (nunchaku), 2=Donatello (bo), 3=Raphael (sai) |
+| 1P badge | (40,30)-(64,57) | 25×28 | speech bubble, drawn at (box_x, box_y−10) |
+| 2P badge | (130,30)-(164,57) | 35×28 | drawn at (box_x−6, box_y−10) |
+
+Badges blink: 18 frames visible, 18 hidden (36-frame cycle, measured
+from 60 consecutive FCEUX frames).
+
+### Controls (button probing from a saved char-select state)
+
+| Button | Effect | Sound |
+|---|---|---|
+| Up/Down/Left/Right | move highlight in 2×2 grid, wraps on both axes | `snd_char_move.wav` (~0.25 s, dominant ~1100 Hz) |
+| **A** | lock turtle (portrait blanks, transition) | `snd_char_confirm.wav` (~0.40 s) |
+| B / Start / Select | nothing | — |
+
+2P mode flow: P1 moves → A locks P1 → P2 moves (starts on Michelangelo)
+→ A locks P2 → transition. Both badges blink in sync.
+
+### Audio
+
+- `bgm_char_select.wav`: 10.0 s music segment from the baseline capture
+  (music onset at sample 315584 = 7.156 s, frame ~430). The track does
+  not loop sample-identically within the capture, so GMS loops this
+  segment (tick "Loop").
+- `snd_char_move.wav` / `snd_char_confirm.wav`: isolated by subtracting
+  the baseline WAV from press WAVs (deterministic emulation; music
+  cancels). First 0.25 s / 0.40 s after the press at frame 600, 5 ms
+  edge fades, no gain. Peaks ~5300/32767 (same APU level as title SFX).
+- Extraction: `tools/extract/capture_char_select_audio.lua` (MODE 0/1/2)
+  + `tools/extract/extract_char_select_audio.py`.
+- Graphics: `tools/extract/capture_char_select.lua` +
+  `tools/extract/process_char_select.py`. Compositing the sprites
+  reproduces the FCEUX captures pixel-perfectly (max diff 0 for the
+  badge-visible 1P frame).
+
+Gameplay audio (stage music/SFX) will be captured in a later milestone.
