@@ -331,7 +331,10 @@ For each **cutscene sheet**:
 For `spr_stage1_font`, use origin `(0,0)`, **Transparent** ticked, and one
 sub-image. Its 18 columns are indexed by `FONT_CHARS` in the Create event;
 its three rows are dark gray, light gray, and white. The Draw event samples
-8×8 cells with `draw_sprite_part`.
+8×8 cells with `draw_sprite_part`. It also recognizes 54 row-major 8×8
+sub-images, 18 8×24 column sub-images, or 3 144×8 row sub-images; an
+unrecognized layout uses a visible GMS-font fallback rather than leaving the
+text phase blank.
 
 ## 14. Import the Scene 1 audio
 
@@ -391,6 +394,8 @@ are a separate milestone. `Esc`/`Backspace` returns to the title for testing.
   the final blackout, and the intro music/SFX.
 - Confirm the intro sound starts with the city scene, remains silent during
   the measured leading gap, and ends before gameplay audio begins.
+- Text should be visible during intro frames 542–749. Frames 750–818 are the
+  intentional final blackout after the text fade; they are not the typing phase.
 - The 1P capture and sampled 2P key frames share the same cutscene/text
   artwork; selection-specific gameplay and the two-player HUD are not included here.
 - Existing title and character-select audio files were not changed.

@@ -12,6 +12,9 @@ var age;
 var shade;
 var ch;
 var glyph;
+var font_frames;
+var font_width;
+var font_height;
 
 // Clear explicitly so the measured black intervals do not depend on a room
 // background image or on a previous object's drawing.
@@ -41,6 +44,9 @@ else if (intro_timer < 503) {
 // Text and its fade: intro frames 542-749.
 else if (intro_timer < 750) {
     text_timer = intro_timer - 542;
+    font_frames = sprite_get_number(spr_stage1_font);
+    font_width = sprite_get_width(spr_stage1_font);
+    font_height = sprite_get_height(spr_stage1_font);
 
     for (line = 0; line < 3; line += 1) {
         for (char_index = 0; char_index < INTRO_TEXT_LENGTH[line]; char_index += 1) {
@@ -66,13 +72,48 @@ else if (intro_timer < 750) {
                     shade = 0;
                 }
 
-                ch = string_char_at(INTRO_TEXT[line], char_index + 1);
-                glyph = string_pos(FONT_CHARS, ch) - 1;
+                glyph = INTRO_GLYPH[text_index];
                 if (glyph >= 0) {
-                    draw_sprite_part(spr_stage1_font, 0,
-                                     glyph * 8, shade * 8, 8, 8,
-                                     INTRO_TEXT_X[line] + char_index * 8,
-                                     INTRO_TEXT_Y[line]);
+                    // The recommended import is one 144x24 image. Also accept
+                    // common GMS strip layouts so an import setting cannot
+                    // silently turn the whole typewriter phase black.
+                    if (font_frames == 1 && font_width == 144 && font_height == 24) {
+                        draw_sprite_part(spr_stage1_font, 0,
+                                         glyph * 8, shade * 8, 8, 8,
+                                         INTRO_TEXT_X[line] + char_index * 8,
+                                         INTRO_TEXT_Y[line]);
+                    } else if (font_frames == 54 && font_width == 8 && font_height == 8) {
+                        // 18 columns x 3 shade rows, row-major sub-images.
+                        draw_sprite(spr_stage1_font, shade * 18 + glyph,
+                                    INTRO_TEXT_X[line] + char_index * 8,
+                                    INTRO_TEXT_Y[line]);
+                    } else if (font_frames == 18 && font_width == 8 && font_height == 24) {
+                        // One 8x24 column per character.
+                        draw_sprite_part(spr_stage1_font, glyph, 0, shade * 8,
+                                         8, 8,
+                                         INTRO_TEXT_X[line] + char_index * 8,
+                                         INTRO_TEXT_Y[line]);
+                    } else if (font_frames == 3 && font_width == 144 && font_height == 8) {
+                        // One 144x8 row per shade.
+                        draw_sprite_part(spr_stage1_font, shade, glyph * 8, 0,
+                                         8, 8,
+                                         INTRO_TEXT_X[line] + char_index * 8,
+                                         INTRO_TEXT_Y[line]);
+                    } else {
+                        // Last-resort visible fallback for an unrecognized
+                        // import layout; normal imports use the NES glyphs above.
+                        ch = string_char_at(INTRO_TEXT[line], char_index + 1);
+                        if (shade == 0) {
+                            draw_set_color(make_color_rgb(116, 116, 116));
+                        } else if (shade == 1) {
+                            draw_set_color(make_color_rgb(188, 188, 188));
+                        } else {
+                            draw_set_color(c_white);
+                        }
+                        draw_text(INTRO_TEXT_X[line] + char_index * 8,
+                                  INTRO_TEXT_Y[line], ch);
+                        draw_set_color(c_white);
+                    }
                 }
             }
         }
