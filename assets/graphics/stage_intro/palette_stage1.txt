@@ -1,0 +1,5 @@
+FCEUX NES palette used by Scene 1
+#747474 dark gray (116)
+#BCBCBC light gray (188)
+#FCFCFC white (252)
+#000000 black (0)

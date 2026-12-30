@@ -274,7 +274,7 @@ The character-select screen now leads to a third room (the real Stage 1
 intro is the next milestone):
 
 1. **Objects → Create Object** → **`obj_stage_placeholder`**, paste the
-   three files from `gms/stage_intro/`.
+   three `obj_stage_placeholder_*.gml` files from `gms/stage_intro/`.
 2. **Rooms → Create Room** → **`rm_stage_intro`**, 256×240, black
    background, same scaling as the other rooms. Place
    `obj_stage_placeholder` at `(0,0)`.
@@ -301,3 +301,89 @@ Press **F5**:
 - [ ] `rm_char_select` uses `obj_char_select` (placeholder removed)
 - [ ] `obj_stage_placeholder` + `rm_stage_intro` created, room order set
 - [ ] F5 run: music, highlight movement, badges, 1P and 2P flows all work
+
+---
+
+# Milestone 3 — Scene 1 intro and typewriter text
+
+The real intro replaces `obj_stage_placeholder` in `rm_stage_intro`. It uses
+only the graphics below; no new audio is required for this milestone.
+
+## 13. Import the Scene 1 graphics
+
+Import these files from `assets/graphics/stage_intro/`:
+
+| Sprite name | File | Import settings |
+|---|---|---|
+| `spr_stage1_city_0` … `spr_stage1_city_3` | `spr_stage1_city_0.png` … `_3.png` | one 2048×1920 image per sprite |
+| `spr_stage1_rooftop_0` … `spr_stage1_rooftop_3` | `spr_stage1_rooftop_0.png` … `_3.png` | one 2048×1920 image per sprite |
+| `spr_stage1_font` | `spr_stage1_font.png` | one 144×24 sprite; transparent |
+
+For each **cutscene sheet**:
+
+1. Set origin `(0,0)` and leave **Transparent** unticked: the black pixels
+   are part of the full-screen picture.
+2. Import the PNG as **one image**, not as 64 separate sub-images. The Draw
+   event uses `draw_sprite_part` to select each 256×240 cell in row-major
+   order.
+3. Disable interpolation/smoothing.
+
+For `spr_stage1_font`, use origin `(0,0)`, **Transparent** ticked, and one
+sub-image. Its 18 columns are indexed by `FONT_CHARS` in the Create event;
+its three rows are dark gray, light gray, and white. The Draw event samples
+8×8 cells with `draw_sprite_part`.
+
+## 14. Create the intro object and room
+
+Create **`obj_stage_intro`** and paste:
+
+| Event | File |
+|---|---|
+| **Create** | `gms/stage_intro/obj_stage_intro_Create.gml` |
+| **Step** | `gms/stage_intro/obj_stage_intro_Step.gml` |
+| **Draw** | `gms/stage_intro/obj_stage_intro_Draw.gml` |
+
+In `rm_stage_intro`, remove `obj_stage_placeholder` and place
+`obj_stage_intro` at `(0,0)`. Keep the room at 256×240 with a black
+background and the same scaling as the other rooms. Set the room **Speed** to
+**60** as well; the Create event assigns `room_speed = 60`. Do not leave the
+GMS default of 30 if you want the measured NES frame timing.
+
+The intro timer starts at the first city frame, which is character-select
+A+139:
+
+| Intro frame | ROM result |
+|---|---|
+| 0–246 | City cutscene (247 frames) |
+| 247–250 | Black (4 frames) |
+| 251–502 | Rooftop cutscene (252 frames) |
+| 503–541 | Black (39 frames) |
+| 542–749 | Typewriter text and fade (208 frames) |
+| 750–818 | Black (69 frames) |
+| 819 | Gameplay begins in the ROM |
+
+The text is `SCENE 1`, `FIRE! WE GOTTA GET`, and `APRIL OUT !!`. Each glyph
+uses the measured onset table in the Create event, appears dark gray for
+three frames, light gray for three frames, then white. The completed text
+fades to light gray and dark gray before the final blackout.
+
+At frame 819 this object intentionally remains black: gameplay and its HUD
+are a separate milestone. `Esc`/`Backspace` returns to the title for testing.
+
+## 15. Test
+
+- Run the title → character select → Scene 1 intro flow.
+- Check both cutscene animations, all three typed lines, their color fades,
+  and the final blackout.
+- The 1P capture and sampled 2P key frames share the same cutscene/text
+  artwork; selection-specific gameplay and the two-player HUD are not included here.
+- No title, character-select audio, or other audio files were changed.
+
+## Checklist (Milestone 3)
+
+- [ ] 8 cutscene sheets imported as single 2048×1920 images with origin `(0,0)`
+- [ ] `spr_stage1_font` imported as one transparent 144×24 sprite
+- [ ] `obj_stage_intro` Create / Step / Draw events pasted
+- [ ] `rm_stage_intro` uses `obj_stage_intro`, black background, 60 Hz
+- [ ] F5 run: both cutscenes, typewriter text, fades, and final blackout
+- [ ] Gameplay transition left for the gameplay milestone

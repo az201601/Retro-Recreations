@@ -10,12 +10,16 @@ guides in `docs/`.
 
 ```
 Teenage Mutant Ninja Turtles II - The Arcade Game (USA).nes   (source ROM)
-assets/graphics/title/     Extracted, cleaned title-screen PNGs + palette
-assets/audio/title/        Title menu SFX: snd_menu_move.wav, snd_menu_confirm.wav
-tools/extract/             FCEUX Lua capture scripts + Python post-processing
-gms/title/                 GML event code for obj_title (GMS 1.4)
-gms/char_select/           Placeholder GML for the next screen
-docs/STEP_BY_STEP_GMS.md   Transfer guide for GMS 1.4.1760
+assets/graphics/title/       Extracted, cleaned title-screen PNGs + palette
+assets/graphics/char_select/ Character-select sprites + palette
+assets/graphics/stage_intro/ Scene 1 city/rooftop atlases, font atlas + palette
+assets/audio/title/          Title menu SFX: snd_menu_move.wav, snd_menu_confirm.wav
+assets/audio/char_select/    Character-select music and SFX
+tools/extract/               FCEUX Lua capture scripts + Python post-processing
+gms/title/                   GML event code for obj_title (GMS 1.4)
+gms/char_select/             GML event code for obj_char_select (GMS 1.4)
+gms/stage_intro/             Scene 1 intro GML and the original placeholder
+docs/STEP_BY_STEP_GMS.md     Transfer guide for GMS 1.4.1760
 docs/EXTRACTION_NOTES.md   ROM, palette, boot timeline, coordinate map
 ```
 
@@ -25,7 +29,12 @@ docs/EXTRACTION_NOTES.md   ROM, palette, boot timeline, coordinate map
       removed, exact-palette transparent sprites, GMS 1.4 `obj_title` code,
       step-by-step transfer guide and black-screen troubleshooting. No copyright
       screen, no attract/demo.
-- [ ] Character select ("SELECT YOUR TURTLE") — next milestone
+- [x] Character select ("SELECT YOUR TURTLE") — extracted sprites, music/SFX,
+      GMS 1.4 code, and transfer guide
+- [ ] Scene 1 intro — city/rooftop animation, typewriter text, per-character
+      fades, final fade and blackout are implemented in GML; GMS import and
+      F5 validation are still pending
 - [ ] Gameplay, enemies, HUD, audio/music
 
-See `docs/STEP_BY_STEP_GMS.md` to import the title screen now.
+See `docs/STEP_BY_STEP_GMS.md` for the title, character-select, and Scene 1
+transfer instructions.
