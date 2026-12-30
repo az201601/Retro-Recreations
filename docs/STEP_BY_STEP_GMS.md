@@ -231,7 +231,7 @@ Right-click **Sprites → Create Sprite** for each file. Name each sprite
 
 | Sound name | File | Trigger | Length |
 |---|---|---|---|
-| `bgm_char_select` | `bgm_char_select.wav` | music on room entry | 10.0 s |
+| `bgm_char_select` | `bgm_char_select.wav` | music on room entry | 7.4544 s (exact 448-frame loop) |
 | `snd_char_move` | `snd_char_move.wav` | D-pad moves highlight | 0.25 s |
 | `snd_char_confirm` | `snd_char_confirm.wav` | A locks turtle | 0.40 s |
 
