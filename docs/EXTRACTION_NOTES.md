@@ -94,11 +94,13 @@ Reached by confirming the title (START). Music starts at frame ~430.
 | Header `SELECT YOUR TURTLE` | (56,25)-(198,31) | 143×7 | → `spr_char_select_header.png` |
 | Gold frames (×4) | (40,40)-(119,119), (136,40)-(215,119), (40,136)-(119,215), (136,136)-(215,215) | 80×80 each | → `spr_char_select_frame.png` (border only, interior transparent) |
 | Portraits (×4, colored + gray) | interiors (48,48)-(111,111), (144,48)-(207,111), (48,144)-(111,207), (144,144)-(207,207) | 64×64 each | 0=Leonardo (katana), 1=Michelangelo (nunchaku), 2=Donatello (bo), 3=Raphael (sai) |
-| 1P badge | (40,30)-(64,57) | 25×28 | speech bubble, drawn at (box_x, box_y−10) |
-| 2P badge | (130,30)-(164,57) | 35×28 | drawn at (box_x−6, box_y−10) |
+| 1P badge | (40,34)-(63,58), drawn at `(box_x, box_y−6)` | 24×25 | clean speech-bubble cutout; transparent outside the NES sprite mask |
+| 2P badge | (136,34)-(159,58), drawn at `(box_x, box_y−6)` | 24×25 | clean speech-bubble cutout; transparent outside the NES sprite mask |
 
-Badges blink: 18 frames visible, 18 hidden (36-frame cycle, measured
-from 60 consecutive FCEUX frames).
+Each badge is cut from its six 8×16 NES sprites. Only nonzero sprite pixels
+are opaque, including the intentional black interior; underlying screen
+pixels outside that mask are transparent. Badges blink: 18 frames visible,
+18 hidden (36-frame cycle, measured from 60 consecutive FCEUX frames).
 
 ### Controls (button probing from a saved char-select state)
 
@@ -130,8 +132,8 @@ from 60 consecutive FCEUX frames).
 - Extraction: `tools/extract/capture_char_select_audio.lua` (MODE 0/1/2)
   + `tools/extract/extract_char_select_audio.py`.
 - Graphics: `tools/extract/capture_char_select.lua` +
-  `tools/extract/process_char_select.py`. Compositing the sprites
-  reproduces the FCEUX captures pixel-perfectly (max diff 0 for the
-  badge-visible 1P frame).
+  `tools/extract/process_char_select.py`. Layer-order validation with the
+  saved sprites reproduces all four 1P badge-visible/hidden captures and the
+  initial 2P pair pixel-perfectly (zero differing pixels).
 
 Gameplay audio (stage music/SFX) will be captured in a later milestone.
