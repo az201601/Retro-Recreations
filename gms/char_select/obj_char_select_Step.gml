@@ -5,10 +5,11 @@
 
 blink_timer += 1;
 
-// Confirm transition in progress: count down, then leave
+// Confirm transition in progress: count elapsed NES frames, then leave.
+// The first A press is frame 0; the intro cutscene starts on frame 139.
 if (confirm_timer >= 0) {
-    confirm_timer -= 1;
-    if (confirm_timer == 0) {
+    confirm_timer += 1;
+    if (confirm_timer >= 139) {
         sound_stop(bgm_char_select);
         room_goto(rm_stage_intro);
     }
@@ -62,14 +63,14 @@ if (keyboard_check_pressed(ord("Z")) ||
     sound_play(snd_char_confirm);
     if (global.player_count == 1) {
         global.p1_turtle = sel1;
-        confirm_timer = 45;
+        confirm_timer = 0;
     } else if (!p1_locked) {
         p1_locked = true;
         global.p1_turtle = sel1;
     } else if (!p2_locked) {
         p2_locked = true;
         global.p2_turtle = sel2;
-        confirm_timer = 45;
+        confirm_timer = 0;
     }
 }
 

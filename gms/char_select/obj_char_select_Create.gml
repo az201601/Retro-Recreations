@@ -30,8 +30,9 @@ global.p2_turtle = 1;
 // Badge blink: 18 frames on, 18 frames off (36-frame cycle)
 blink_timer = 0;
 
-// Confirm transition: once the final turtle is locked, the portrait
-// blanks and we wait this many steps before leaving the room
+// NES confirmation timing, measured at 60.0988 Hz. -1 = idle; otherwise
+// this counts frames since the final A press. The ROM enters the intro
+// cutscene on frame 139, after six fully black frames (133-138).
 confirm_timer = -1;
 
 // Character-select music (tick "Loop" in the sound's properties)
