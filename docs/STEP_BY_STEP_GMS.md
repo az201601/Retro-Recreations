@@ -220,12 +220,14 @@ Right-click **Sprites → Create Sprite** for each file. Name each sprite
 | `spr_char_select_donnie_gray` | `spr_char_select_donnie_gray.png` | 64 × 64 |
 | `spr_char_select_raph` | `spr_char_select_raph.png` | 64 × 64 |
 | `spr_char_select_raph_gray` | `spr_char_select_raph_gray.png` | 64 × 64 |
-| `spr_char_select_badge_1p` | `spr_char_select_badge_1p.png` | 25 × 28 |
-| `spr_char_select_badge_2p` | `spr_char_select_badge_2p.png` | 35 × 28 |
+| `spr_char_select_badge_1p` | `spr_char_select_badge_1p.png` | 24 × 25 |
+| `spr_char_select_badge_2p` | `spr_char_select_badge_2p.png` | 24 × 25 |
 
 > The `_gray` sprites are the unselected (grayscale) portraits; the plain
-> names are the colored (highlighted) versions. The badge sprites keep
-> their black fill opaque so they cover the frame corner correctly.
+> names are the colored (highlighted) versions. The badges are tight
+> speech-bubble cutouts: only pixels in the NES sprite mask are opaque,
+> including the intentional black interior; everything outside is transparent.
+> Draw both at `(box_x, box_y − 6)`.
 
 ## 9. Import the character-select sounds
 

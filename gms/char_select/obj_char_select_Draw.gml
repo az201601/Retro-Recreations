@@ -47,10 +47,11 @@ for (i = 0; i < 4; i += 1) {
     }
 }
 
-// Blinking 1P / 2P badges (18 frames on, 18 off)
+// Blinking 1P / 2P badges (18 frames on, 18 off).
+// Both tight 24x25 sprites use the same (box_x, box_y - 6) origin.
 if ((blink_timer mod 36) < 18) {
-    draw_sprite(spr_char_select_badge_1p, 0, BOX_X[sel1], BOX_Y[sel1] - 10);
+    draw_sprite(spr_char_select_badge_1p, 0, BOX_X[sel1], BOX_Y[sel1] - 6);
     if (global.player_count == 2) {
-        draw_sprite(spr_char_select_badge_2p, 0, BOX_X[sel2] - 6, BOX_Y[sel2] - 10);
+        draw_sprite(spr_char_select_badge_2p, 0, BOX_X[sel2], BOX_Y[sel2] - 6);
     }
 }
