@@ -15,6 +15,10 @@ global.player_count = 1;
 // Selected menu row: 0 = 1 TURTLE, 1 = 2 TURTLES
 menu_index = 0;
 
+// NES confirmation timing, measured at 60.0988 Hz. -1 = idle; otherwise
+// this counts frames since the initial START press.
+confirm_timer = -1;
+
 // Native NES pixel positions of the extracted title assets
 LOGO_X       = 40;
 LOGO_Y       = 63;
