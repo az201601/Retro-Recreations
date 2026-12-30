@@ -58,20 +58,30 @@ Exact FCEUX palette colors used on the title screen:
 have **no background music** — only the ~0.3 s power-on click, then digital
 silence until the player acts.
 
-### Title cursor movement SFX (`assets/audio/title/snd_menu_move.wav`)
+### Title screen SFX (isolated by button probing with savestates)
 
-- Trigger: on the title screen, pressing **START** moves the green turtle-head
-  cursor from `1 TURTLE` to `2 TURTLES` and plays this sound (recorded at
-  NTSC frame 297, i.e. 30 frames after the title appears at frame 267).
-- Duration: **0.8998 s** (39,680 samples at 44,100 Hz), mono 16-bit PCM.
-- Character: a repeating ~4-note chirp (dominant partials ~900 / 1140 / 1440 /
-  2720 Hz) decaying over ~0.89 s; peak amplitude 5210/32767 (original FCEUX APU
-  level, no gain applied so it sits naturally below later music).
+Probing every NES button from a saved title state showed:
+
+| Button | On-screen effect | Sound |
+|---|---|---|
+| Up / Down / Left / Right / A / B | none | none |
+| **SELECT** | moves the green turtle-head cursor between `1 TURTLE` and `2 TURTLES` (toggles every press) | short ~0.44 s decaying chirp → `snd_menu_move.wav` |
+| **START** | confirms the highlighted option and begins the transition | longer ~0.90 s repeating chirp → `snd_menu_confirm.wav` |
+
+- `snd_menu_move.wav`: **0.4370 s** (19,273 samples at 44,100 Hz), mono
+  16-bit PCM, peak 5188/32767. Dominant partials ~1100 Hz and ~3300 Hz,
+  decaying over ~0.42 s. Recorded at NTSC frame 297 (30 frames after the
+  title appears at frame 267).
+- `snd_menu_confirm.wav`: **0.9001 s** (39,693 samples at 44,100 Hz), mono
+  16-bit PCM, peak 5151/32767. Repeating ~4-note chirp (~900 / 1140 / 1440 /
+  2720 Hz) decaying over ~0.89 s.
+- Both keep the original FCEUX APU amplitude (no gain applied) so they sit
+  naturally below later music.
 - Extraction: `tools/extract/capture_cursor_sfx.lua` records FCEUX's APU while
-  triggering the cursor move; `tools/extract/extract_cursor_sfx.py` crops the
-  sound using the logged `emu.framecount()` and NTSC frame length
-  (44100 / 60.0988 = 733.80 samples/frame) with 5 ms padding and 5 ms edge
-  fades.
+  pressing SELECT twice then START once, logging each `emu.framecount()`;
+  `tools/extract/extract_cursor_sfx.py` crops each sound using the NTSC frame
+  length (44100 / 60.0988 = 733.80 samples/frame) with 5 ms padding and 5 ms
+  edge fades.
 
 Character-select music starts around frame 430 once the title is confirmed;
 that and gameplay audio will be captured in a later milestone.

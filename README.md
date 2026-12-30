@@ -11,7 +11,7 @@ guides in `docs/`.
 ```
 Teenage Mutant Ninja Turtles II - The Arcade Game (USA).nes   (source ROM)
 assets/graphics/title/     Extracted, cleaned title-screen PNGs + palette
-assets/audio/              Extracted WAVs (title screen is silent)
+assets/audio/title/        Title menu SFX: snd_menu_move.wav, snd_menu_confirm.wav
 tools/extract/             FCEUX Lua capture scripts + Python post-processing
 gms/title/                 GML event code for obj_title (GMS 1.4)
 gms/char_select/           Placeholder GML for the next screen

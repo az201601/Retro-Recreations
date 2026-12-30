@@ -49,19 +49,26 @@ For each sprite:
 
 ---
 
-## 2b. Import the title cursor sound
+## 2b. Import the two title sounds
 
-In the **Resource tree**, right-click **Sounds → Create Sound**:
+In the **Resource tree**, right-click **Sounds → Create Sound** and repeat for
+both files:
 
-1. Name it **exactly** `snd_menu_move`.
-2. Click **Import** and pick `assets/audio/title/snd_menu_move.wav`
-   (44100 Hz, mono, 16-bit PCM — GMS 1.4 reads it natively).
-3. Leave **Volume = 1.0**, tick **Preload** (recommended so the ~0.9 s sound
-   starts without delay on the first cursor move), and click **OK**.
+| Sound name | File in `assets/audio/title/` | Original NES trigger | Length |
+|---|---|---|---|
+| `snd_menu_move` | `snd_menu_move.wav` | **SELECT** — moves the turtle-head cursor between `1 TURTLE` and `2 TURTLES` | 0.437 s |
+| `snd_menu_confirm` | `snd_menu_confirm.wav` | **START** — confirms the highlighted option | 0.900 s |
 
-> This is the exact cursor-movement chirp from the NES title screen, captured
-> with FCEUX. Its amplitude is the original APU level (peak 5210/32767) so it
-> sits naturally below the later character-select music.
+For each sound:
+
+1. Name it **exactly** as in the table (the GML code uses these names).
+2. Click **Import** and pick the WAV (44100 Hz, mono, 16-bit PCM — GMS 1.4
+   reads it natively).
+3. Leave **Volume = 1.0**, tick **Preload** (so there is no delay on first
+   play), and click **OK**.
+
+> Both are exact FCEUX APU captures at their original amplitude (peak ~5200 of
+> 32767) so they sit naturally below the later character-select music.
 
 ---
 
@@ -86,7 +93,7 @@ Quick summary of what the code does:
   and `menu_index = 0`, stores the native NES coordinates.
 - `Step`: `Up`/`Down` (or `W`/`S`) moves the turtle cursor and plays
   `snd_menu_move` when the selection actually changes; `Z`, `X`, `Space` or
-  `Enter` confirms and goes to `rm_char_select`.
+  `Enter` plays `snd_menu_confirm` and goes to `rm_char_select`.
 - `Draw`: draws the logo at `(40,63)`, both menu lines, and the cursor at
   `(72,174)` or `(72,193)`.
 
@@ -156,9 +163,10 @@ Press **F5** (Run):
 - You should land directly on the title screen (no copyright screen).
 - The ULTRA Games logo and "© KONAMI 1990" must be gone.
 - `Up`/`Down` moves the green turtle head between `1 TURTLE` and `2 TURTLES`
-  and plays the NES cursor movement sound effect each time.
-- `Z`/`X`/`Space` shows the placeholder "SELECT YOUR TURTLE" screen with the
-  chosen player count; `Esc` returns to the title.
+  and plays `snd_menu_move` (the NES SELECT cursor chirp) each time.
+- `Z`/`X`/`Space` plays `snd_menu_confirm` (the NES START confirm chirp) and
+  shows the placeholder "SELECT YOUR TURTLE" screen with the chosen player
+  count; `Esc` returns to the title.
 - No demo should ever start on its own.
 
 If the image looks blurry, confirm `texture_set_interpolation(false)` is in
@@ -170,16 +178,17 @@ If the image looks blurry, confirm `texture_set_interpolation(false)` is in
 
 The NES title screen has **no background music** (verified by recording FCEUX's
 APU from power-on through the title screen: only the ~0.3 s power-on click,
-then digital silence). The one sound it does have is the cursor-movement chirp
-when the selection changes, extracted as `snd_menu_move.wav` in step 2b.
-Character-select music and gameplay SFX will be extracted in the next milestone.
+then digital silence). Its two sound effects are `snd_menu_move.wav` (SELECT,
+cursor movement) and `snd_menu_confirm.wav` (START, confirm), imported in
+step 2b. Character-select music and gameplay SFX will be extracted in the next
+milestone.
 
 ---
 
 ## Checklist
 
 - [ ] 4 sprites imported with origin `(0,0)`, exact names
-- [ ] Sound `snd_menu_move` imported from `assets/audio/title/snd_menu_move.wav` (Preload ticked)
+- [ ] Sounds `snd_menu_move` and `snd_menu_confirm` imported (Preload ticked)
 - [ ] `obj_title` with Create / Step / Draw code pasted
 - [ ] `obj_char_select_placeholder` with Create / Step / Draw code pasted
 - [ ] `rm_title` first room, 256×240, black background, views disabled + 3× window scale (or view 256×240 → port 768×720 with "Visible when room starts" ticked)
