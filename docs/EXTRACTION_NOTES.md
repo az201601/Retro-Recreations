@@ -136,4 +136,46 @@ pixels outside that mask are transparent. Badges blink: 18 frames visible,
   saved sprites reproduces all four 1P badge-visible/hidden captures and the
   initial 2P pair pixel-perfectly (zero differing pixels).
 
+## Scene 1 intro and typewriter text
+
+`tools/extract/capture_stage1.lua` reaches the title, starts a 1P game,
+confirms Leonardo, and captures 1001 consecutive frames from the final A
+press. `tools/extract/process_stage1.py` converts those frames into the GMS
+assets without keeping the raw PPMs in the repository.
+
+All offsets below are relative to the final character-select A press. The
+intro room starts at offset 139, so its frame 0 is A+139.
+
+| A offset | Intro frame | Screen |
+|---|---:|---|
+| 139–385 | 0–246 | City cutscene, 247 frames |
+| 386–389 | 247–250 | Black, 4 frames |
+| 390–641 | 251–502 | Rooftop cutscene, 252 frames |
+| 642–680 | 503–541 | Black, 39 frames |
+| 681–888 | 542–749 | Typewriter text and fade, 208 frames |
+| 889–957 | 750–818 | Black, 69 frames |
+| 958 | 819 | Gameplay starts |
+
+The text is drawn on an 8×8 character grid:
+
+| Line | Text | Origin |
+|---|---|---|
+| 1 | `SCENE 1` | `(96,80)` |
+| 2 | `FIRE! WE GOTTA GET` | `(16,104)` |
+| 3 | `APRIL OUT !!` | `(128,128)` |
+
+The first text frame is A+681. Each glyph appears fully formed in dark gray
+(`#747474`) for three frames, light gray (`#BCBCBC`) for three frames, then
+white (`#FCFCFC`). The exact per-character onset table is in
+`gms/stage_intro/obj_stage_intro_Create.gml`. After typing, the complete text
+is white for 115 frames, light gray for 10 frames, dark gray for 10 frames,
+and then black for 69 frames.
+
+The font atlas contains 18 glyphs in an 8×8 grid with three color rows. The
+city and rooftop sheets contain 64 frames each in an 8×8 grid; the last
+sheets contain 55 and 60 valid frames respectively. Import each sheet as one
+image and use 256×240 `draw_sprite_part` source offsets. Controlled 2P key-frame
+captures matched the 1P cutscene and text frames; gameplay/HUD variants are
+not part of this intro extraction.
+
 Gameplay audio (stage music/SFX) will be captured in a later milestone.

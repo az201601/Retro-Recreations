@@ -29,6 +29,10 @@ Use **FCEUX** (never JSNES — its red/blue channels are swapped).
   D-pad / A-press WAVs (edit `MODE`, run three times).
 - `extract_char_select_audio.py` — crops the BGM segment and isolates the
   move/confirm SFX by subtracting the baseline WAV.
+- `capture_stage1.lua` — captures 1001 consecutive frames from the final
+  character-select A press through the Scene 1 intro and into gameplay.
+- `process_stage1.py` — turns those frames into four 64-frame city sheets,
+  four 64-frame rooftop sheets, and the three-shade 8×8 glyph atlas.
 
 ## Reproducing the title capture
 
@@ -68,6 +72,34 @@ fceux --sound 1 --soundrate 44100 --soundq 2 --soundrecord cs_base.wav \
       --loadlua capture_char_select_audio.lua "<ROM>"
 python3 extract_char_select_audio.py <workdir> ../../assets/audio/char_select
 ```
+
+## Reproducing the Scene 1 intro
+
+Run from `tools/extract/` so the relative ROM and output paths below resolve
+correctly. The example capture destination is absolute and stays outside the
+Git working tree.
+
+```bash
+STAGE1_CAPTURE_DIR=/tmp/stage1_capture fceux --sound 0 \
+  --loadlua capture_stage1.lua \
+  "../../Teenage Mutant Ninja Turtles II - The Arcade Game (USA).nes"
+python3 process_stage1.py /tmp/stage1_capture ../../assets/graphics/stage_intro
+```
+
+The processor uses the `A_PRESS` landmark in `frames.log`, so it does not
+depend on a particular boot-frame number. It writes:
+
+- `spr_stage1_city_0.png` … `_3.png`: 247 city frames, 64 frames per sheet.
+- `spr_stage1_rooftop_0.png` … `_3.png`: 252 rooftop frames, 64 per sheet.
+- `spr_stage1_font.png`: 18 glyphs in an 8×8 grid, with dark-gray,
+  light-gray, and white rows.
+- `palette_stage1.txt`: the exact FCEUX colors used by the intro.
+
+Each cutscene sheet is an 8×8 grid of 256×240 cells (2048×1920 pixels).
+Import it as one image with origin `(0,0)`; the Draw event uses
+`draw_sprite_part` with row-major source-cell offsets. The font atlas is a
+single 144×24 sprite and is sampled with `draw_sprite_part`, not sliced into
+sub-images.
 
 Notes:
 
