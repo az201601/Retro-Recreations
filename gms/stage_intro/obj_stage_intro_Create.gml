@@ -14,6 +14,10 @@ intro_timer = 0;
 intro_first_step = true;
 intro_complete = false;
 
+// Play the frame-aligned intro music/SFX mix once. The WAV starts at intro
+// frame 0 and includes the measured leading silence before the first sound.
+audio_play_sound(snd_stage1_intro, 100, false);
+
 // Each cutscene PNG is one 2048x1920 image containing 64 frames in an 8x8
 // grid. Keeping the sprite IDs in arrays lets Draw select a sheet without
 // dynamic asset names; Draw selects cells with source offsets.
