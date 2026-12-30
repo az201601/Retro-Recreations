@@ -20,7 +20,12 @@ var active_is_p1 = true;
 if (global.player_count == 2 && p1_locked && !p2_locked) {
     active_is_p1 = false;
 }
-var cur = active_is_p1 ? sel1 : sel2;
+var cur;
+if (active_is_p1) {
+    cur = sel1;
+} else {
+    cur = sel2;
+}
 var old = cur;
 
 // D-pad movement with wrap (2 columns x 2 rows)
