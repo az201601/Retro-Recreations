@@ -16,7 +16,7 @@ dominated by the SFX; later samples include music-state divergence and
 are discarded.
 
 Outputs (44100 Hz mono 16-bit PCM, no gain change):
-    bgm_char_select.wav   music loop segment from the baseline capture
+    bgm_char_select.wav   exact 448-frame (7.4544 s) music loop from baseline
     snd_char_move.wav     D-pad cursor SFX (~0.25 s)
     snd_char_confirm.wav  A confirm SFX (~0.40 s)
 """
@@ -30,6 +30,7 @@ SR = 44100
 FPS = 60.0988118623
 PRESS_FRAME = 600
 MUSIC_ONSET_SAMPLE = 315584  # measured: first music sample after title silence
+BGM_LOOP_FRAMES = 448        # measured NES music loop: 448 NTSC frames = 7.4544 s
 
 
 def load_wav(path):
@@ -70,12 +71,14 @@ def main():
     move = load_wav(os.path.join(workdir, "cs_move.wav"))
     conf = load_wav(os.path.join(workdir, "cs_confirm.wav"))
 
-    # --- BGM: music segment from onset, ~10 s, loop-friendly fades ---
-    music = base[MUSIC_ONSET_SAMPLE:]
-    # Use ~10 s (the track does not loop sample-identically within the
-    # capture; GMS loops this segment). 20 ms edge fades hide the seam.
-    bgm = music[:int(10.0 * SR)].copy()
-    bgm = fade_edges(bgm, fade_ms=20)
+    # --- BGM: exact 448-frame NES loop, starting at the music onset ---
+    # 448 frames at 60.0988118623 fps = 328739 samples = 7.4544 s.
+    # APU write logging shows the first music writes at frame 430; the
+    # repeating sequence at frame 431 matches frame 879 (431 + 448), and
+    # continues every 448 frames thereafter. No edge fades: the attack at
+    # sample 0 is the real start of the loop, so fading would smear the seam.
+    bgm_samples = int(round(BGM_LOOP_FRAMES * SR / FPS))
+    bgm = base[MUSIC_ONSET_SAMPLE:MUSIC_ONSET_SAMPLE + bgm_samples].copy()
     save_wav(os.path.join(outdir, "bgm_char_select.wav"), bgm)
 
     # --- SFX by subtraction ---

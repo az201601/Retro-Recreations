@@ -113,9 +113,15 @@ from 60 consecutive FCEUX frames).
 
 ### Audio
 
-- `bgm_char_select.wav`: 10.0 s music segment from the baseline capture
-  (music onset at sample 315584 = 7.156 s, frame ~430). The track does
-  not loop sample-identically within the capture, so GMS loops this
+- `bgm_char_select.wav`: **7.4544 s** (328,739 samples at 44,100 Hz), the
+  exact NES music loop. Music onset is at sample 315584 = 7.156 s
+  (frame 430). APU register-write logging shows the first music writes at
+  frame 430; the repeating sequence at frame 431 matches frame **879 =
+  431 + 448**, with the pattern continuing every 448 frames. Thus the loop is
+  **448 NTSC frames** (448 × 44100 / 60.0988118623 = 328,739 rounded
+  samples = 7.4544 s). The segment is cut with no edge fades so that the
+  real attack at sample 0 is preserved; iterations are musically identical
+  but not sample-identical because of NES APU phase, so GMS loops this one
   segment (tick "Loop").
 - `snd_char_move.wav` / `snd_char_confirm.wav`: isolated by subtracting
   the baseline WAV from press WAVs (deterministic emulation; music
