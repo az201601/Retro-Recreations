@@ -45,14 +45,13 @@
 </style>
 </head>
 <body>
-<h1>Step 1 — Copyright → Title → Attract/Demo</h1>
-<p class="sub">Live mirror of <code>code/step01_gml.gml</code> using the extracted assets. Preview demo stages are shortened to 6&nbsp;s each (the GML uses the full measured durations in the table). Top black bar is empty on purpose — HUD is a later step.</p>
+<h1>Step 1 — Title → Attract/Demo</h1>
+<p class="sub">The game boots straight to the title screen (no copyright screen, by design). Live mirror of <code>code/step01_gml.gml</code> using the extracted assets. Preview demo stages are shortened to 6&nbsp;s each (the GML uses the full measured durations in the table). Top black bar is empty on purpose — HUD is a later step.</p>
 
 <div id="wrap">
   <div id="screenOuter">
     <div id="screen">
-      <img id="imgCopyright" class="full" src="backgrounds/scr_copyright.png" alt="Copyright screen">
-      <img id="imgTitle" class="full hidden" src="backgrounds/scr_title.png" alt="Title screen">
+      <img id="imgTitle" class="full" src="backgrounds/scr_title.png" alt="Title screen">
       <img id="imgPlate" class="plate hidden" src="" alt="Demo stage">
       <div id="fireWrap" class="hidden"><img id="fireStrip" src="sprites/spr_fire.png" alt=""></div>
 
@@ -72,8 +71,8 @@
 
   <div id="panel">
     <h2>Scene / director state</h2>
-    <div id="sceneLabel">Copyright</div>
-    <div id="nextLabel">→ Title</div>
+    <div id="sceneLabel">Title</div>
+    <div id="nextLabel">→ Black, then demo (or press Enter)</div>
     <div id="barOuter"><div id="bar"></div></div>
     <div class="btnRow">
       <button id="btnSkip">Skip scene ⏭</button>
@@ -83,7 +82,6 @@
     <h2>Original durations (60 fps)</h2>
     <table>
       <tr><th>Scene</th><th>Original</th><th>Actor</th></tr>
-      <tr><td>Copyright</td><td>4.25 s</td><td>—</td></tr>
       <tr><td>Title</td><td>4.3 s</td><td>cursor</td></tr>
       <tr><td>Black</td><td>0.85 s</td><td>—</td></tr>
       <tr><td>Hallway</td><td>50 s</td><td>Leo</td></tr>
@@ -110,14 +108,14 @@ const DEMO = [
 const PREVIEW_DEMO_SECONDS = 6;   // GML uses d.real; preview shortened so you can see the whole cycle
 
 const el = id => document.getElementById(id);
-const imgCopyright=el('imgCopyright'), imgTitle=el('imgTitle'), imgPlate=el('imgPlate'),
+const imgTitle=el('imgTitle'), imgPlate=el('imgPlate'),
       fireWrap=el('fireWrap'), fireStrip=el('fireStrip'),
       actorWrap=el('actorWrap'), actorStrip=el('actorStrip'), actorImg=el('actorImg'),
       bossWrap=el('bossWrap'), cursor=el('cursor'),
       row1=el('clickRow1'), row2=el('clickRow2'),
       sceneLabel=el('sceneLabel'), nextLabel=el('nextLabel'), bar=el('bar');
 
-let scene="copyright", timer=255, cursorRow=0, demoIndex=0;
+let scene="title", timer=Math.round(4.3*60), cursorRow=0, demoIndex=0;  // boots straight to title (no copyright screen)
 let paused=false;
 // actor state (logical 256x240 coords; feet ground line y=200 like the GML placeholder)
 let ax=48, adir=1, walkFrame=0, walkTick=0, frameCount=0;
@@ -144,7 +142,6 @@ function placeCursor(){
 }
 
 function showOnly(which){
-  imgCopyright.classList.toggle('hidden', which!=="copyright");
   imgTitle.classList.toggle('hidden', which!=="title");
   const isDemo = which==="demo";
   imgPlate.classList.toggle('hidden', !isDemo);
@@ -175,19 +172,14 @@ function toTitle(){
 }
 function toBlack(){
   scene="black"; timer=Math.round(0.85*60);
-  imgCopyright.classList.add('hidden'); imgTitle.classList.add('hidden');
+  imgTitle.classList.add('hidden');
   imgPlate.classList.add('hidden'); actorWrap.classList.add('hidden');
   bossWrap.classList.add('hidden'); cursor.classList.add('hidden');
   row1.classList.add('hidden'); row2.classList.add('hidden'); fireWrap.classList.add('hidden');
   sceneLabel.textContent="Black"; nextLabel.textContent="→ Demo: Hallway";
 }
-function toCopyright(){
-  scene="copyright"; timer=255; showOnly("copyright");
-  sceneLabel.textContent="Copyright"; nextLabel.textContent="→ Title";
-}
 function advance(){
-  if(scene==="copyright") toTitle();
-  else if(scene==="title") toBlack();
+  if(scene==="title") toBlack();
   else if(scene==="black") startDemoStage(0);
   else if(scene==="demo"){ if(demoIndex<5) startDemoStage(demoIndex+1); else toTitle(); }
 }
@@ -202,7 +194,7 @@ window.addEventListener('keydown', e=>{
 row1.addEventListener('click', ()=>{ cursorRow=0; placeCursor(); });
 row2.addEventListener('click', ()=>{ cursorRow=1; placeCursor(); });
 el('btnSkip').addEventListener('click', advance);
-el('btnRestart').addEventListener('click', toCopyright);
+el('btnRestart').addEventListener('click', toTitle);
 el('btnPause').addEventListener('click', e=>{ paused=!paused; e.target.textContent = paused?"Play":"Pause"; });
 
 let last=performance.now(), acc=0;
@@ -227,10 +219,10 @@ function loop(now){
     timer--;
     if(timer<=0) advance();
   }
-  const total = scene==="copyright"?255 : scene==="title"?258 : scene==="black"?51 : PREVIEW_DEMO_SECONDS*60;
+  const total = scene==="title"?258 : scene==="black"?51 : PREVIEW_DEMO_SECONDS*60;
   bar.style.width = Math.max(0, Math.min(100, (1-timer/total)*100))+"%";
 }
-showOnly("copyright");
+placeCursor(); showOnly("title");
 requestAnimationFrame(loop);
 </script>
 </body>

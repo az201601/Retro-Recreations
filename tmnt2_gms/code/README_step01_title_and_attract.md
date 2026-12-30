@@ -1,13 +1,14 @@
 # Step 1 — Title Screen + Attract/Demo cycle (GMS 1.4.1760)
 
-Goal of this step only: boot → copyright → title (with movable cursor) → black pause → demo/attract stages cycling → back to title.
+Goal of this step only: **the game starts on the title screen** (movable cursor) → black pause → demo/attract stages cycling → back to title.
 No gameplay, combat, HUD or character select yet — those are later steps.
+
+> Design decision: the original NES copyright screen is **not** recreated in this project. The game boots straight to the title. (The extracted copyright capture is kept only as a reference image in `extraction/reference/scr_copyright_reference.png` — it is not imported into GameMaker.)
 
 Assets used (already extracted in this repo):
 
 | Asset | File | Size |
 |---|---|---|
-| Copyright screen | `backgrounds/scr_copyright.png` | 256×240 |
 | Title screen (no cursor) | `backgrounds/scr_title.png` | 256×240 |
 | Menu cursor (turtle head) | `sprites/spr_menu_cursor.png` | 18×18, transparent |
 | Hallway plate | `backgrounds/bg_hallway.png` | 256×140 (draw at y=64) |
@@ -19,11 +20,9 @@ Assets used (already extracted in this repo):
 | Turtle walk strips | `sprites/spr_<name>_walk.png` | 256×56 = 4 frames × 64px |
 | Boss idle | `sprites/spr_boss_idle.png` | 64×80 |
 
-Measured original timings (from the attract recording, 60 fps):
+Measured original timings (from the attract recording, 60 fps) — copyright/boot screens intentionally skipped, game starts on title:
 
-- Boot grey: ~0.15 s — skipped in GM (start straight on copyright)
-- Copyright: 255 frames ≈ **4.25 s**
-- Title: 258 frames ≈ **4.3 s** (then auto-demo if no input)
+- Title attract timeout: 258 frames ≈ **4.3 s** (then auto-demo if no input)
 - Black between title and demo: ≈ **0.85 s**
 - Demo stages: hallway 50 s · street 32 s · waterfront 56 s · parking 48 s · corridor 24 s · boss room 22 s
   - Rooftop segment (12 s) is **skipped in Step 1** — its background plate was contaminated by the camera pan and still needs rebuilding in a later step. This is the only known omission.
@@ -40,8 +39,9 @@ Measured original timings (from the attract recording, 60 fps):
 ## B. Import backgrounds & sprites
 
 Resources tree → right-click **Backgrounds → Add Background**, pick file, untick *Use as tileset*.
-For `scr_` screens: leave transparent **off**.
+For `scr_title`: leave transparent **off**.
 For stage `bg_` plates: leave transparent **off** (the black top/bottom bars are part of the NES picture; we draw plates at y=64 over a black room).
+Do **not** import `extraction/reference/scr_copyright_reference.png` — reference only.
 
 Right-click **Sprites → Add Sprite** for `spr_menu_cursor` and the `spr_*_walk` strips + `spr_boss_idle`:
 - Leave transparent **on** (strips are RGBA).
@@ -52,8 +52,7 @@ Right-click **Sprites → Add Sprite** for `spr_menu_cursor` and the `spr_*_walk
 
 | Room | Background | Background colour |
 |---|---|---|
-| `room_copyright` | `scr_copyright` at (0,0), not tiled | black `16,16,16` |
-| `room_title` | `scr_title` at (0,0), not tiled | black |
+| `room_title` | `scr_title` at (0,0), not tiled | black `16,16,16` |
 | `room_black` | none | `16,16,16` |
 | `room_demo_hallway` | `bg_hallway` at (0,64) | black |
 | `room_demo_street` | `bg_street` at (0,64) | black |
@@ -62,15 +61,15 @@ Right-click **Sprites → Add Sprite** for `spr_menu_cursor` and the `spr_*_walk
 | `room_demo_corridor` | `bg_corridor` at (0,64) | black |
 | `room_demo_bossroom` | `bg_bossroom` at (0,64) | black |
 
-Each room: width/height 256×240, speed 60. Set the first room in the resource order to `room_copyright` (drag it to the top / set as first room).
+Each room: width/height 256×240, speed 60. Set the first room in the resource order to `room_title` (drag it to the top / set as first room) — **this is the boot room; the game starts here.**
 
 ## D. Objects
 
 Create two objects (GML in `step01_gml.gml`, copy event-by-event):
 
-1. **`obj_director`** — tick **Persistent**. Place **only** in `room_copyright`.
+1. **`obj_director`** — tick **Persistent**. Place **only** in `room_title`.
    - Create / Step / Draw events from the GML file.
-   - It is the whole Step-1 state machine: copyright → title → black → demo cycle → title…
+   - It is the whole Step-1 state machine: title → black → demo cycle → title…
    - On the title screen, Up/Down move the cursor, Enter/Z confirms. **Step-1 shortcut:** confirming goes straight to the demo. In Step 2 this branch will go to the turtle-select screen instead — one-line change, marked in the code.
 
 2. **`obj_attract_actor`** — not persistent. Do **not** place it manually; the director creates it when a demo room starts.
@@ -79,8 +78,7 @@ Create two objects (GML in `step01_gml.gml`, copy event-by-event):
 
 ## E. Test checklist for Step 1
 
-- [ ] Run (F5): copyright screen appears sharp (no blur), unchanged for ~4.3 s.
-- [ ] Title screen: banner tip intact, no black square, no baked-in cursor.
+- [ ] Run (F5): **title screen appears immediately** (no copyright screen), sharp (no blur), banner intact, no baked-in cursor.
 - [ ] Up/Down moves the turtle-head cursor between “1 TURTLE” / “2 TURTLES”; Enter/Z (or timeout ~4.3 s) → black for ~0.9 s.
 - [ ] Demo: hallway (Leo walking) → street (Mike) → waterfront (Don) → parking (Mike) → corridor (Raph) → boss room (Don + boss standing right) → back to title.
 - [ ] Stage plates sit at y=64 with black above — empty until the HUD step, that is expected.
