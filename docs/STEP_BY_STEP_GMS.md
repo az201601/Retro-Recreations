@@ -7,6 +7,10 @@ Every file you need is in `assets/graphics/title/` and `gms/title/`.
 > black background, TMNT II "The Arcade Game" logo, `1 TURTLE` / `2 TURTLES`
 > with the green turtle-head cursor. **No** copyright screen, **no** ULTRA Games
 > logo, **no** "© KONAMI 1990", **no** attract/demo.
+>
+> **Getting a black screen?** See `docs/TROUBLESHOOTING_BLACK_SCREEN.md` — start
+> with views **disabled** + scale 1x, check the Compile/Output window for errors,
+> and use the **no-views** setup in step 5.
 
 ---
 
@@ -45,6 +49,22 @@ For each sprite:
 
 ---
 
+## 2b. Import the title cursor sound
+
+In the **Resource tree**, right-click **Sounds → Create Sound**:
+
+1. Name it **exactly** `snd_menu_move`.
+2. Click **Import** and pick `assets/audio/title/snd_menu_move.wav`
+   (44100 Hz, mono, 16-bit PCM — GMS 1.4 reads it natively).
+3. Leave **Volume = 1.0**, tick **Preload** (recommended so the ~0.9 s sound
+   starts without delay on the first cursor move), and click **OK**.
+
+> This is the exact cursor-movement chirp from the NES title screen, captured
+> with FCEUX. Its amplitude is the original APU level (peak 5210/32767) so it
+> sits naturally below the later character-select music.
+
+---
+
 ## 3. Create the title object
 
 Right-click **Objects → Create Object**, name it **`obj_title`**.
@@ -64,8 +84,9 @@ Quick summary of what the code does:
 
 - `Create`: disables texture interpolation, initialises `global.player_count = 1`
   and `menu_index = 0`, stores the native NES coordinates.
-- `Step`: `Up`/`Down` (or `W`/`S`) moves the turtle cursor; `Z`, `X`, `Space`
-  or `Enter` confirms and goes to `rm_char_select`.
+- `Step`: `Up`/`Down` (or `W`/`S`) moves the turtle cursor and plays
+  `snd_menu_move` when the selection actually changes; `Z`, `X`, `Space` or
+  `Enter` confirms and goes to `rm_char_select`.
 - `Draw`: draws the logo at `(40,63)`, both menu lines, and the cursor at
   `(72,174)` or `(72,193)`.
 
@@ -96,18 +117,29 @@ screen we will build in the next milestone. `Esc`/`Backspace` returns to title.
    - **Width = 256**, **Height = 240** (exact NES resolution).
    - **Background colour = black** (`#000000`) and tick **"Draw Background Color"**.
    - Remove any default background/tile layers if present (or leave empty).
-3. Open the **views tab** (the small eye / "View 0" panel):
+3. **Scaling — choose ONE of these two options:**
+
+   **Option A (recommended — simplest, no views):**
+   - In the **Views** tab, **untick "Enable the use of Views"**.
+   - Open **Global Game Settings → Windows → Scaling** and set **Scale = 3x**
+     (or Fullscreen with "Keep aspect ratio"). The 256×240 room is drawn
+     directly and scaled 3× to 768×720. No view configuration to go wrong.
+
+   **Option B (view-based):**
    - Tick **"Enable the use of Views"**.
-   - Tick **"Visible when room starts"** for **View 0**.
+   - Tick **"Visible when room starts"** for **View 0** ← easy to miss, causes a
+     black screen if unticked.
    - **View in room:** X=0, Y=0, W=**256**, H=**240**.
    - **Port on screen:** X=0, Y=0, W=**768**, H=**720** (exactly 3×).
    - Untick **"Follow object"** (no scrolling).
+   - Press **Enter** after typing each number to commit it.
+
 4. Drag **`obj_title`** onto the room at `(0, 0)`.
 
 ### Room 2: `rm_char_select`
 
 1. Create a second room named **`rm_char_select`** with the same 256×240 size,
-   black background, and identical View 0 / Port 0 settings (256×240 → 768×720).
+   black background, and the **same scaling option** as `rm_title`.
 2. Place **`obj_char_select_placeholder`** at `(0, 0)`.
 
 ### Set room order
@@ -123,7 +155,8 @@ Press **F5** (Run):
 
 - You should land directly on the title screen (no copyright screen).
 - The ULTRA Games logo and "© KONAMI 1990" must be gone.
-- `Up`/`Down` moves the green turtle head between `1 TURTLE` and `2 TURTLES`.
+- `Up`/`Down` moves the green turtle head between `1 TURTLE` and `2 TURTLES`
+  and plays the NES cursor movement sound effect each time.
 - `Z`/`X`/`Space` shows the placeholder "SELECT YOUR TURTLE" screen with the
   chosen player count; `Esc` returns to the title.
 - No demo should ever start on its own.
@@ -135,18 +168,20 @@ If the image looks blurry, confirm `texture_set_interpolation(false)` is in
 
 ## 7. Audio note
 
-The NES title screen is **silent** in the original ROM (verified by recording
-FCEUX's APU from power-on through the title screen: only the power-on click,
-then digital silence). There is no title music to import yet; music/SFX begin
-at character select / gameplay, which we will extract in the next milestone.
+The NES title screen has **no background music** (verified by recording FCEUX's
+APU from power-on through the title screen: only the ~0.3 s power-on click,
+then digital silence). The one sound it does have is the cursor-movement chirp
+when the selection changes, extracted as `snd_menu_move.wav` in step 2b.
+Character-select music and gameplay SFX will be extracted in the next milestone.
 
 ---
 
 ## Checklist
 
 - [ ] 4 sprites imported with origin `(0,0)`, exact names
+- [ ] Sound `snd_menu_move` imported from `assets/audio/title/snd_menu_move.wav` (Preload ticked)
 - [ ] `obj_title` with Create / Step / Draw code pasted
 - [ ] `obj_char_select_placeholder` with Create / Step / Draw code pasted
-- [ ] `rm_title` first room, 256×240, view 256×240 → port 768×720, black background
+- [ ] `rm_title` first room, 256×240, black background, views disabled + 3× window scale (or view 256×240 → port 768×720 with "Visible when room starts" ticked)
 - [ ] `rm_char_select` second room with same scaling
 - [ ] F5 run: correct colours, no legal logos, no demo

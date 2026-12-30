@@ -23,7 +23,8 @@ docs/EXTRACTION_NOTES.md   ROM, palette, boot timeline, coordinate map
 
 - [x] **Title screen** — FCEUX extraction, ULTRA Games logo and © KONAMI 1990
       removed, exact-palette transparent sprites, GMS 1.4 `obj_title` code,
-      step-by-step transfer guide. No copyright screen, no attract/demo.
+      step-by-step transfer guide and black-screen troubleshooting. No copyright
+      screen, no attract/demo.
 - [ ] Character select ("SELECT YOUR TURTLE") — next milestone
 - [ ] Gameplay, enemies, HUD, audio/music
 

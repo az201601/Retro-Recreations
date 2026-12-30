@@ -54,7 +54,24 @@ Exact FCEUX palette colors used on the title screen:
 
 ## Audio
 
-`--soundrecord` at 44100 Hz mono, 16-bit PCM shows the copyright + title screen
-are **digital silence** after the initial power-on click (~0.3 s). There is no
-title theme to extract. APU music starts with character select / gameplay and
-will be captured in a later milestone.
+`--soundrecord` at 44100 Hz mono, 16-bit PCM shows the copyright + title screens
+have **no background music** — only the ~0.3 s power-on click, then digital
+silence until the player acts.
+
+### Title cursor movement SFX (`assets/audio/title/snd_menu_move.wav`)
+
+- Trigger: on the title screen, pressing **START** moves the green turtle-head
+  cursor from `1 TURTLE` to `2 TURTLES` and plays this sound (recorded at
+  NTSC frame 297, i.e. 30 frames after the title appears at frame 267).
+- Duration: **0.8998 s** (39,680 samples at 44,100 Hz), mono 16-bit PCM.
+- Character: a repeating ~4-note chirp (dominant partials ~900 / 1140 / 1440 /
+  2720 Hz) decaying over ~0.89 s; peak amplitude 5210/32767 (original FCEUX APU
+  level, no gain applied so it sits naturally below later music).
+- Extraction: `tools/extract/capture_cursor_sfx.lua` records FCEUX's APU while
+  triggering the cursor move; `tools/extract/extract_cursor_sfx.py` crops the
+  sound using the logged `emu.framecount()` and NTSC frame length
+  (44100 / 60.0988 = 733.80 samples/frame) with 5 ms padding and 5 ms edge
+  fades.
+
+Character-select music starts around frame 430 once the title is confirmed;
+that and gameplay audio will be captured in a later milestone.
