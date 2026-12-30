@@ -33,6 +33,10 @@ Use **FCEUX** (never JSNES — its red/blue channels are swapped).
   character-select A press through the Scene 1 intro and into gameplay.
 - `process_stage1.py` — turns those frames into four 64-frame city sheets,
   four 64-frame rooftop sheets, and the three-shade 8×8 glyph atlas.
+- `capture_stage1_audio.lua` — records matched intro and no-A baseline WAVs
+  with frame landmarks for the Scene 1 audio mix.
+- `process_stage1_audio.py` — removes the old music tail and gameplay audio,
+  and writes the frame-aligned `snd_stage1_intro.wav`.
 
 ## Reproducing the title capture
 
@@ -100,6 +104,34 @@ Import it as one image with origin `(0,0)`; the Draw event uses
 `draw_sprite_part` with row-major source-cell offsets. The font atlas is a
 single 144×24 sprite and is sampled with `draw_sprite_part`, not sliced into
 sub-images.
+
+### Reproducing the Scene 1 audio
+
+Run from `tools/extract/`. These two passes use the same navigation and frame
+landmarks; the baseline pass omits the final A press so the processor can
+verify alignment and remove the old character-select tail.
+
+```bash
+mkdir -p /tmp/stage1_audio
+STAGE1_AUDIO_LOG=/tmp/stage1_audio/intro.log fceux --sound 1 \
+  --soundrate 44100 --soundq 2 \
+  --soundrecord /tmp/stage1_audio/intro_raw.wav \
+  --loadlua capture_stage1_audio.lua \
+  "../../Teenage Mutant Ninja Turtles II - The Arcade Game (USA).nes"
+STAGE1_AUDIO_MODE=baseline STAGE1_AUDIO_LOG=/tmp/stage1_audio/baseline.log \
+  fceux --sound 1 --soundrate 44100 --soundq 2 \
+  --soundrecord /tmp/stage1_audio/baseline_raw.wav \
+  --loadlua capture_stage1_audio.lua \
+  "../../Teenage Mutant Ninja Turtles II - The Arcade Game (USA).nes"
+python3 process_stage1_audio.py /tmp/stage1_audio \
+  ../../assets/audio/stage_intro
+```
+
+The processor expects `intro_raw.wav`, `intro.log`, `baseline_raw.wav`, and
+`baseline.log` in the capture directory. It writes a 44100 Hz mono 16-bit
+`snd_stage1_intro.wav` aligned to intro frame 0. The output preserves the
+intro music/SFX, removes the old music prefix, and excludes gameplay audio.
+Raw WAVs and logs stay outside the Git working tree.
 
 Notes:
 

@@ -304,10 +304,10 @@ Press **F5**:
 
 ---
 
-# Milestone 3 — Scene 1 intro and typewriter text
+# Milestone 3 — Scene 1 intro, typewriter text, and audio
 
 The real intro replaces `obj_stage_placeholder` in `rm_stage_intro`. It uses
-only the graphics below; no new audio is required for this milestone.
+the graphics and the frame-aligned intro audio mix below.
 
 ## 13. Import the Scene 1 graphics
 
@@ -333,7 +333,21 @@ sub-image. Its 18 columns are indexed by `FONT_CHARS` in the Create event;
 its three rows are dark gray, light gray, and white. The Draw event samples
 8×8 cells with `draw_sprite_part`.
 
-## 14. Create the intro object and room
+## 14. Import the Scene 1 audio
+
+Import `assets/audio/stage_intro/snd_stage1_intro.wav` as a sound named
+**`snd_stage1_intro`**. The intro Create event uses the new audio API:
+
+```gml
+audio_play_sound(snd_stage1_intro, 100, false);
+```
+
+Enable **Use New Audio Engine** in **Global Game Settings → General** if it is
+not already enabled. Leave **Loop** unticked: the WAV is a one-shot mix with
+the measured leading silence, intro music/SFX, and no gameplay audio. The
+intro sound is independent of the character-select music track.
+
+## 15. Create the intro object and room
 
 Create **`obj_stage_intro`** and paste:
 
@@ -370,20 +384,23 @@ fades to light gray and dark gray before the final blackout.
 At frame 819 this object intentionally remains black: gameplay and its HUD
 are a separate milestone. `Esc`/`Backspace` returns to the title for testing.
 
-## 15. Test
+## 16. Test
 
 - Run the title → character select → Scene 1 intro flow.
 - Check both cutscene animations, all three typed lines, their color fades,
-  and the final blackout.
+  the final blackout, and the intro music/SFX.
+- Confirm the intro sound starts with the city scene, remains silent during
+  the measured leading gap, and ends before gameplay audio begins.
 - The 1P capture and sampled 2P key frames share the same cutscene/text
   artwork; selection-specific gameplay and the two-player HUD are not included here.
-- No title, character-select audio, or other audio files were changed.
+- Existing title and character-select audio files were not changed.
 
 ## Checklist (Milestone 3)
 
 - [ ] 8 cutscene sheets imported as single 2048×1920 images with origin `(0,0)`
 - [ ] `spr_stage1_font` imported as one transparent 144×24 sprite
+- [ ] `snd_stage1_intro` imported with Loop unticked; new audio engine enabled
 - [ ] `obj_stage_intro` Create / Step / Draw events pasted
 - [ ] `rm_stage_intro` uses `obj_stage_intro`, black background, 60 Hz
-- [ ] F5 run: both cutscenes, typewriter text, fades, and final blackout
+- [ ] F5 run: both cutscenes, typewriter text, fades, final blackout, and intro audio
 - [ ] Gameplay transition left for the gameplay milestone

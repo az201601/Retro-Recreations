@@ -136,7 +136,7 @@ pixels outside that mask are transparent. Badges blink: 18 frames visible,
   saved sprites reproduces all four 1P badge-visible/hidden captures and the
   initial 2P pair pixel-perfectly (zero differing pixels).
 
-## Scene 1 intro and typewriter text
+## Scene 1 intro, typewriter text, and audio
 
 `tools/extract/capture_stage1.lua` reaches the title, starts a 1P game,
 confirms Leonardo, and captures 1001 consecutive frames from the final A
@@ -177,5 +177,22 @@ sheets contain 55 and 60 valid frames respectively. Import each sheet as one
 image and use 256×240 `draw_sprite_part` source offsets. Controlled 2P key-frame
 captures matched the 1P cutscene and text frames; gameplay/HUD variants are
 not part of this intro extraction.
+
+### Scene 1 audio
+
+`tools/extract/capture_stage1_audio.lua` records two matched FCEUX passes:
+an intro pass with the final character-select A press and a baseline pass
+without it. Both advance 1200 frames after the same landmark. The processor
+verifies that the WAVs are identical before the press, then extracts the intro
+mix without changing its gain.
+
+The resulting `assets/audio/stage_intro/snd_stage1_intro.wav` is 44100 Hz,
+mono, 16-bit PCM, 600,975 samples (13.6276 seconds), aligned to intro frame 0.
+It preserves the ROM's intro music and sound effects, including the measured
+leading silence. The old character-select tail is removed before the first
+intro sound at emulator frame 653.130 in the reference capture (intro frame
+47.130). Gameplay audio is excluded at emulator frame 1424.082, before the
+visual gameplay transition at frame 1425. The output ends with the measured
+blackout; it does not include gameplay music.
 
 Gameplay audio (stage music/SFX) will be captured in a later milestone.
