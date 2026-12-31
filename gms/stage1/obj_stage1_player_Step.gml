@@ -1,99 +1,129 @@
 /// obj_stage1_player - Step Event
 
-var direction;
+var left;
+var right;
+var up;
+var down;
 var jump_pressed;
-var old_y;
-var old_bottom;
-var new_bottom;
-var platform_index;
-var px;
-var py;
-var pw;
-var landing_found;
-var landing_y;
-var landing_platform_y;
+var attack_pressed;
+var moved;
 
 if (!active) {
     exit;
 }
 
-direction = 0;
+left = false;
+right = false;
+up = false;
+down = false;
 jump_pressed = false;
+attack_pressed = false;
+
 if (player_index == 1) {
-    if (keyboard_check(vk_left)) direction -= 1;
-    if (keyboard_check(vk_right)) direction += 1;
-    if (keyboard_check_pressed(ord("Z")) || keyboard_check_pressed(ord("X"))) {
-        jump_pressed = true;
-    }
+    // NES D-pad + A/B semantics, mapped to keyboard keys for the test room.
+    left = keyboard_check(vk_left);
+    right = keyboard_check(vk_right);
+    up = keyboard_check(vk_up);
+    down = keyboard_check(vk_down);
+    jump_pressed = keyboard_check_pressed(ord("Z"));
+    attack_pressed = keyboard_check_pressed(ord("X"));
 } else {
-    if (keyboard_check(ord("A"))) direction -= 1;
-    if (keyboard_check(ord("D"))) direction += 1;
-    if (keyboard_check_pressed(ord("W")) || keyboard_check_pressed(ord("S"))) {
-        jump_pressed = true;
+    left = keyboard_check(ord("A"));
+    right = keyboard_check(ord("D"));
+    up = keyboard_check(ord("W"));
+    down = keyboard_check(ord("S"));
+    jump_pressed = keyboard_check_pressed(ord("Q"));
+    attack_pressed = keyboard_check_pressed(ord("E"));
+}
+
+// Attacks are a short, non-jumping action. The extracted poses occupy the
+// same 18-frame window as the controlled ROM capture.
+if (action == 2) {
+    attack_timer += 1;
+    if (attack_timer >= 18) {
+        action = 0;
+        attack_timer = 0;
+        walk_timer = 0;
     }
+    exit;
 }
 
-vx = direction * move_speed;
-x += vx;
-if (x < 0) x = 0;
-if (x > room_width - player_width) x = room_width - player_width;
-
-if (jump_pressed && on_ground) {
-    vy = jump_speed;
-    on_ground = false;
+// Start the jump and apply its first integration step in this same frame.
+// The resulting arc uses the measured initial velocity/gravity and floor()
+// quantization; landing is clamped to the depth lane where the jump began.
+if (action == 0 && jump_pressed) {
+    action = 1;
+    jump_timer = 0;
+    ground_y = y;
+    jump_y = y;
+    jump_velocity = jump_initial_velocity;
 }
-vy += gravity;
-if (vy > max_fall_speed) vy = max_fall_speed;
 
-old_y = y;
-old_bottom = old_y + player_height;
-y += vy;
-new_bottom = y + player_height;
-on_ground = false;
+if (action == 1) {
+    jump_timer += 1;
+    jump_y += jump_velocity;
+    jump_velocity += jump_gravity;
+    y = floor(jump_y);
 
-// Platforms are one-way: land only when falling from above. Choose the
-// highest crossed surface so a fast fall cannot skip a platform or the ground.
-landing_found = false;
-landing_y = y;
-landing_platform_y = 100000;
-for (platform_index = 0; platform_index < 4; platform_index += 1) {
-    if (platform_index == 0) {
-        px = 0;
-        py = global.stage_ground_y;
-        pw = room_width;
-    } else if (platform_index == 1) {
-        px = global.stage_platform_1_x;
-        py = global.stage_platform_1_y;
-        pw = global.stage_platform_1_w;
-    } else if (platform_index == 2) {
-        px = global.stage_platform_2_x;
-        py = global.stage_platform_2_y;
-        pw = global.stage_platform_2_w;
-    } else {
-        px = global.stage_platform_3_x;
-        py = global.stage_platform_3_y;
-        pw = global.stage_platform_3_w;
+    // Horizontal steering remains available during the jump; up/down depth
+    // movement is a ground-plane action and is ignored while airborne.
+    if (left) {
+        x -= move_speed;
+        facing = -1;
+    } else if (right) {
+        x += move_speed;
+        facing = 1;
     }
+    if (x < global.stage1_x_min) x = global.stage1_x_min;
+    if (x > global.stage1_x_max) x = global.stage1_x_max;
 
-    if (vy >= 0 && old_bottom <= py && new_bottom >= py &&
-        x + player_width > px && x < px + pw) {
-        if (!landing_found || py < landing_platform_y) {
-            landing_found = true;
-            landing_platform_y = py;
-            landing_y = py - player_height;
-        }
+    if (y >= ground_y || jump_timer >= 60) {
+        y = ground_y;
+        jump_y = ground_y;
+        jump_velocity = 0;
+        action = 0;
+        jump_timer = 0;
+        walk_timer = 0;
     }
+    exit;
 }
 
-if (landing_found) {
-    y = landing_y;
-    vy = 0;
-    on_ground = true;
-} else if ((new_bottom >= global.stage_ground_y &&
-            old_bottom >= global.stage_ground_y) ||
-           new_bottom > room_height) {
-    // Recover to the ground rather than leaving the player inside its fill.
-    y = global.stage_ground_y - player_height;
-    vy = 0;
-    on_ground = true;
+if (action == 0 && attack_pressed) {
+    action = 2;
+    attack_timer = 0;
+    walk_timer = 0;
+    exit;
 }
+
+// Ground-plane movement: left/right changes x, while up/down changes the
+// depth anchor y. This is not a second jump control.
+moved = false;
+if (left) {
+    x -= move_speed;
+    facing = -1;
+    moved = true;
+} else if (right) {
+    x += move_speed;
+    facing = 1;
+    moved = true;
+}
+if (up) {
+    y -= depth_speed;
+    moved = true;
+} else if (down) {
+    y += depth_speed;
+    moved = true;
+}
+
+if (x < global.stage1_x_min) x = global.stage1_x_min;
+if (x > global.stage1_x_max) x = global.stage1_x_max;
+if (y < global.stage1_depth_min) y = global.stage1_depth_min;
+if (y > global.stage1_depth_max) y = global.stage1_depth_max;
+ground_y = y;
+
+if (moved) {
+    walk_timer += 1;
+} else {
+    walk_timer = 0;
+}
+animation_timer += 1;

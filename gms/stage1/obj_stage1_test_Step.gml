@@ -1,6 +1,15 @@
 /// obj_stage1_test - Step Event
 
-// Test-only mode and selection controls. No gamepad input is used.
+// The three captured fire plates each last eight NES frames. The HUD and
+// room pixels are identical in all three plates.
+global.stage1_fire_tick += 1;
+if (global.stage1_fire_tick >= 24) {
+    global.stage1_fire_tick = 0;
+}
+
+// F1 toggles the standalone 1P/2P test mode; F2 resets both anchors. The
+// first-screen artwork currently contains Leonardo only, so selection keys
+// from the old portrait prototype are intentionally not present.
 if (keyboard_check_pressed(vk_f1)) {
     if (global.player_count == 2) {
         global.player_count = 1;
@@ -11,33 +20,22 @@ if (keyboard_check_pressed(vk_f1)) {
         active = (global.player_count == 2);
     }
 }
-if (keyboard_check_pressed(vk_f3)) {
-    global.p1_turtle = (global.p1_turtle + 1) mod 4;
-    with (p1) {
-        turtle_index = global.p1_turtle;
-    }
-}
-if (keyboard_check_pressed(vk_f4)) {
-    global.p2_turtle = (global.p2_turtle + 1) mod 4;
-    with (p2) {
-        turtle_index = global.p2_turtle;
-    }
-}
 
-// Reset both players after a mode or selection change, and on F2.
-if (keyboard_check_pressed(vk_f1) || keyboard_check_pressed(vk_f2) ||
-    keyboard_check_pressed(vk_f3) || keyboard_check_pressed(vk_f4)) {
+if (keyboard_check_pressed(vk_f1) || keyboard_check_pressed(vk_f2)) {
     with (obj_stage1_player) {
-        if (player_index == 1) {
-            x = 48;
-        } else {
-            x = 184;
-        }
-        y = 184;
-        vx = 0;
-        vy = 0;
-        on_ground = true;
+        x = 128;
+        y = 176;
+        ground_y = 176;
+        jump_y = 176;
+        jump_velocity = 0;
+        action = 0;
+        jump_timer = 0;
+        attack_timer = 0;
+        walk_timer = 0;
+        animation_timer = 0;
+        facing = (player_index == 1) ? 1 : -1;
     }
+    global.stage1_fire_tick = 0;
 }
 
 // Standalone test-room exit; the intro room is not modified.

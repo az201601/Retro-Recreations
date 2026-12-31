@@ -4,12 +4,31 @@ depth = 0;
 player_index = 1;
 turtle_index = 0;
 active = true;
-vx = 0;
-vy = 0;
-on_ground = true;
-player_width = 24;
-player_height = 24;
-move_speed = 1.25;
-jump_speed = -6;
-gravity = 0.25;
-max_fall_speed = 6;
+facing = 1;
+
+// x/y are the ROM object anchor used by the extracted atlas, not a GMS
+// collision rectangle. The visible Leonardo sprite is approximately 24x48.
+x = 128;
+y = 176;
+ground_y = y;
+jump_y = y;
+jump_velocity = 0;
+
+// action: 0 = ground/idle/walk, 1 = jump, 2 = attack.
+action = 0;
+animation_timer = 0;
+walk_timer = 0;
+jump_timer = 0;
+attack_timer = 0;
+
+move_speed = 1;
+depth_speed = 1;
+jump_initial_velocity = -7;
+jump_gravity = 0.25;
+
+// Atlas layout: eleven 80x80 cells in one horizontal strip. The anchor is
+// (40,64), matching assets/graphics/stage1_gameplay/manifest.json.
+atlas_cell_width = 80;
+atlas_cell_height = 80;
+atlas_anchor_x = 40;
+atlas_anchor_y = 64;
