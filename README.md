@@ -20,6 +20,7 @@ tools/extract/               FCEUX Lua capture scripts + Python post-processing
 gms/title/                   GML event code for obj_title (GMS 1.4)
 gms/char_select/             GML event code for obj_char_select (GMS 1.4)
 gms/stage_intro/             Scene 1 intro GML and the original placeholder
+gms/stage1/                  Standalone Scene 1 movement-prototype GML
 docs/STEP_BY_STEP_GMS.md     Transfer guide for GMS 1.4.1760
 docs/EXTRACTION_NOTES.md   ROM, palette, boot timeline, coordinate map
 ```
@@ -35,7 +36,12 @@ docs/EXTRACTION_NOTES.md   ROM, palette, boot timeline, coordinate map
 - [ ] Scene 1 intro — city/rooftop animation, typewriter text, per-character
       fades, final fade, blackout, and frame-aligned intro audio are implemented;
       GMS import and F5 validation are still pending
-- [ ] Gameplay, enemies, HUD, audio/music
+- [ ] Scene 1 movement prototype — standalone generic test-room scaffold and
+      transfer guide added; original-ROM comparison found layout/control
+      mismatches, so accuracy revision and GMS F5 validation are still pending
+- [ ] Full gameplay, enemies, HUD, audio/music
 
-See `docs/STEP_BY_STEP_GMS.md` for the title, character-select, and Scene 1
-transfer instructions.
+See `docs/STEP_BY_STEP_GMS.md` for the title, character-select, Scene 1 intro,
+and standalone movement-prototype transfer instructions. The original-ROM
+comparison and its limitations are recorded in
+`docs/SCENE1_ORIGINAL_VERIFICATION.md`.

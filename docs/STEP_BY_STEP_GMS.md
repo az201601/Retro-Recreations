@@ -409,3 +409,123 @@ are a separate milestone. `Esc`/`Backspace` returns to the title for testing.
 - [ ] `rm_stage_intro` uses `obj_stage_intro`, black background, 60 Hz
 - [ ] F5 run: both cutscenes, typewriter text, fades, final blackout, and intro audio
 - [ ] Gameplay transition left for the gameplay milestone
+
+---
+
+# Milestone 4 — Scene 1 movement prototype (standalone test room)
+
+This is a separate, deliberately small movement prototype. It is **not** an
+automatic continuation of the intro and does not include combat, enemies, a
+HUD, stage audio, or an intro-to-gameplay transition. This prototype does not
+edit the intro or character-select transition code; the earlier intro
+compatibility fix remains a separate workspace change.
+
+**Original-ROM verification:** a FCEUX comparison against the supplied ROM
+found that the original is a side-scrolling beat-’em-up with a HUD, depth
+movement, `A` jump, and `B` attack. The prototype's platform layout and controls
+do not match; it is a generic movement test, not an original-accurate
+recreation. See `docs/SCENE1_ORIGINAL_VERIFICATION.md` for the measurements and
+remaining 2P/GMS validation work.
+
+## 17. Reuse the character-select portraits
+
+The prototype uses the four colored portraits already imported for character
+select; no new artwork is required:
+
+| Turtle | Sprite name | Source file |
+|---|---|---|
+| Leonardo | `spr_char_select_leo` | `assets/graphics/char_select/spr_char_select_leo.png` |
+| Michelangelo | `spr_char_select_mikey` | `assets/graphics/char_select/spr_char_select_mikey.png` |
+| Donatello | `spr_char_select_donnie` | `assets/graphics/char_select/spr_char_select_donnie.png` |
+| Raphael | `spr_char_select_raph` | `assets/graphics/char_select/spr_char_select_raph.png` |
+
+Keep their origin at `(0,0)` and Transparent enabled, as in Milestone 2. The
+player Draw event scales each 64×64 portrait to a 24×24 prototype player box.
+
+## 18. Create the two prototype objects
+
+### `obj_stage1_player`
+
+Create an object with **no sprite** and paste these events:
+
+| Event in GMS | Paste contents of |
+|---|---|
+| **Create** | `gms/stage1/obj_stage1_player_Create.gml` |
+| **Step** | `gms/stage1/obj_stage1_player_Step.gml` |
+| **Draw** | `gms/stage1/obj_stage1_player_Draw.gml` |
+
+### `obj_stage1_test`
+
+Create a second object with **no sprite** and paste:
+
+| Event in GMS | Paste contents of |
+|---|---|
+| **Create** | `gms/stage1/obj_stage1_test_Create.gml` |
+| **Step** | `gms/stage1/obj_stage1_test_Step.gml` |
+| **Draw** | `gms/stage1/obj_stage1_test_Draw.gml` |
+
+The test controller creates both players itself. **Do not place
+`obj_stage1_player` instances manually in the test room.** Its Create event
+also initializes the test mode, turtle selections, and platform layout before
+creating them.
+
+## 19. Create the standalone test room
+
+1. **Rooms → Create Room** and name it **`rm_stage1_test`**.
+2. Set **Width = 256**, **Height = 240**, **Speed = 60**, and use a black
+   background color with the same scaling/views setup as the other rooms.
+3. Place only **`obj_stage1_test`** at `(0,0)`.
+4. For a standalone F5 test, temporarily make `rm_stage1_test` the first room
+   in the room order. Restore `rm_title` as the first room when returning to
+   the normal title flow.
+5. Do **not** connect `rm_stage_intro` to this room. The intro remains a
+   separate room and keeps its existing timeline and audio.
+
+`Esc` or `Backspace` in the test room returns to `rm_title` for testing.
+
+## 20. Prototype controls
+
+| Input | Action |
+|---|---|
+| P1: arrow keys | Move left/right |
+| P1: `Z` or `X` | Jump |
+| P2: `A` / `D` | Move left/right |
+| P2: `W` or `S` | Jump |
+| `F1` | Toggle 1P/2P and reset both players |
+| `F2` | Reset both players |
+| `F3` | Cycle P1's turtle selection and reset |
+| `F4` | Cycle P2's turtle selection and reset |
+| `Esc` / `Backspace` | Return to `rm_title` |
+
+The standalone test room starts in 1P mode with Leonardo for P1. P2 starts as
+Michelangelo when 2P is enabled with `F1`; entering the room resets these test
+defaults rather than inheriting character-select choices. The platforms are
+one-way: jump up through them and land on their top surfaces.
+
+## 21. Test
+
+- Run `rm_stage1_test` by itself and verify that the P1 portrait appears.
+- Move and jump with both control sets; confirm that P2 is absent in 1P mode
+  and that `F1` makes the second portrait appear and enables simultaneous 2P.
+- Test `F2`, `F3`, and `F4`, including selection wrapping and player reset.
+- Jump onto each platform and walk off it; verify one-way landing and room
+  bounds.
+- Use `Esc`/`Backspace` to return to the title, then restore the normal room
+  order and run the existing title → character select → intro flow.
+- Confirm that the intro timing/audio and the user-owned character-select
+  transition were not changed by this prototype.
+
+**Validation status:** static source checks, a separate frame-by-frame physics
+model, and original-ROM reference captures have been performed. The ROM
+comparison found the layout/control mismatch described above; this is not an
+accuracy pass. A live GameMaker Studio 1.4.1760 F5 test still needs to be
+performed by importing these events into the GMS project.
+
+## Checklist (Milestone 4)
+
+- [ ] Reuse the four existing colored character-select portrait sprites
+- [ ] `obj_stage1_player` Create / Step / Draw events pasted, with no sprite
+- [ ] `obj_stage1_test` Create / Step / Draw events pasted, with no sprite
+- [ ] `rm_stage1_test` is 256×240 at 60 Hz and contains only the test controller
+- [ ] F5 standalone test covers 1P, 2P, movement, jumping, platforms, reset, and selections
+- [ ] No automatic intro transition, combat, enemies, HUD, or stage audio added
