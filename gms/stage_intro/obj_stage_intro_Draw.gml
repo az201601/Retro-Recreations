@@ -15,6 +15,7 @@ var glyph;
 var font_frames;
 var font_width;
 var font_height;
+var font_chars;
 
 // Clear explicitly so the measured black intervals do not depend on a room
 // background image or on a previous object's drawing.
@@ -47,6 +48,9 @@ else if (intro_timer < 750) {
     font_frames = sprite_get_number(spr_stage1_font);
     font_width = sprite_get_width(spr_stage1_font);
     font_height = sprite_get_height(spr_stage1_font);
+    // Local constant keeps Draw compatible with the earlier Create event,
+    // which did not contain the additional glyph table.
+    font_chars = " !1ACEFGILNOPRSTUW";
 
     for (line = 0; line < 3; line += 1) {
         for (char_index = 0; char_index < INTRO_TEXT_LENGTH[line]; char_index += 1) {
@@ -72,7 +76,8 @@ else if (intro_timer < 750) {
                     shade = 0;
                 }
 
-                glyph = INTRO_GLYPH[text_index];
+                ch = string_char_at(INTRO_TEXT[line], char_index + 1);
+                glyph = string_pos(font_chars, ch) - 1;
                 if (glyph >= 0) {
                     // The recommended import is one 144x24 image. Also accept
                     // common GMS strip layouts so an import setting cannot
@@ -102,7 +107,6 @@ else if (intro_timer < 750) {
                     } else {
                         // Last-resort visible fallback for an unrecognized
                         // import layout; normal imports use the NES glyphs above.
-                        ch = string_char_at(INTRO_TEXT[line], char_index + 1);
                         if (shade == 0) {
                             draw_set_color(make_color_rgb(116, 116, 116));
                         } else if (shade == 1) {

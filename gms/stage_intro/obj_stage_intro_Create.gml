@@ -87,47 +87,6 @@ INTRO_ONSET[34] = 65; // space
 INTRO_ONSET[35] = 65; // !
 INTRO_ONSET[36] = 67; // !
 
-// Glyph indices into FONT_CHARS, in the same order as INTRO_TEXT and
-// INTRO_ONSET. Keeping these explicit avoids depending on string searches in
-// the Draw event; the blank cells are intentional spaces.
-INTRO_GLYPH[0] = 14;  // S
-INTRO_GLYPH[1] = 4;   // C
-INTRO_GLYPH[2] = 5;   // E
-INTRO_GLYPH[3] = 10;  // N
-INTRO_GLYPH[4] = 5;   // E
-INTRO_GLYPH[5] = 0;   // space
-INTRO_GLYPH[6] = 2;   // 1
-INTRO_GLYPH[7] = 6;   // F
-INTRO_GLYPH[8] = 8;   // I
-INTRO_GLYPH[9] = 13;  // R
-INTRO_GLYPH[10] = 5;  // E
-INTRO_GLYPH[11] = 1;  // !
-INTRO_GLYPH[12] = 0;  // space
-INTRO_GLYPH[13] = 17; // W
-INTRO_GLYPH[14] = 5;  // E
-INTRO_GLYPH[15] = 0;  // space
-INTRO_GLYPH[16] = 7;  // G
-INTRO_GLYPH[17] = 11; // O
-INTRO_GLYPH[18] = 15; // T
-INTRO_GLYPH[19] = 15; // T
-INTRO_GLYPH[20] = 3;  // A
-INTRO_GLYPH[21] = 0;  // space
-INTRO_GLYPH[22] = 7;  // G
-INTRO_GLYPH[23] = 5;  // E
-INTRO_GLYPH[24] = 15; // T
-INTRO_GLYPH[25] = 3;  // A
-INTRO_GLYPH[26] = 12; // P
-INTRO_GLYPH[27] = 13; // R
-INTRO_GLYPH[28] = 8;  // I
-INTRO_GLYPH[29] = 9;  // L
-INTRO_GLYPH[30] = 0;  // space
-INTRO_GLYPH[31] = 11; // O
-INTRO_GLYPH[32] = 16; // U
-INTRO_GLYPH[33] = 15; // T
-INTRO_GLYPH[34] = 0;  // space
-INTRO_GLYPH[35] = 1;  // !
-INTRO_GLYPH[36] = 1;  // !
-
 // Start audio only after all intro data is initialized. The WAV starts at
 // intro frame 0 and includes the measured leading silence before the sound.
 audio_play_sound(snd_stage1_intro, 100, false);
