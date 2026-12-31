@@ -33,7 +33,11 @@ if (keyboard_check_pressed(vk_f1) || keyboard_check_pressed(vk_f2)) {
         attack_timer = 0;
         walk_timer = 0;
         animation_timer = 0;
-        facing = (player_index == 1) ? 1 : -1;
+        if (player_index == 1) {
+            facing = 1;
+        } else {
+            facing = -1;
+        }
     }
     global.stage1_fire_tick = 0;
 }
