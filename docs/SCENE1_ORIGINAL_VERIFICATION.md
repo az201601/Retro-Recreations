@@ -21,6 +21,9 @@
 - The D-pad moves horizontally and also moves the player vertically through the playfield's depth plane. Up/down is therefore not a jump control.
 - A one-frame **A** press produces a jump arc. A one-frame **B** press produces the sword/attack animation and does not produce a jump.
 - In an unobstructed left-movement capture, horizontal motion was approximately one screen pixel per frame, with animation frames affecting the exact cadence. Later captures can be affected by enemy contact and knockback, so those later frames are not used as clean physics measurements.
+- A controlled continuous-walk capture from idle confirms the walking draw sequence: frame 1 is idle; frames 2–9 use `walk_0`; frames 10–17 use `walk_1`; frames 18–25 use `walk_2`; frames 26–33 use `walk_1`; then the four-phase cycle repeats. Each pose holds for eight frames. In that capture, the headless probe's RAM animation state advances one frame before the visible sprite, so this sequence is based on screen pixels rather than RAM alone. Stop/start transition poses need separate validation.
+- The same capture confirms the existing attack timing: four idle frames, three `attack_0` frames, four `attack_1` frames, seven `attack_2` frames, then idle on frame 19 after the press. No attack timing change was needed.
+- The early jump-preparation sequence and landing transition do not yet have a validated pose mapping in the current atlas. The later jump ball poses are present, but the current jump Draw mapping remains provisional; do not treat those later pose checks as full jump validation.
 
 ## Exported first-screen assets
 
@@ -59,6 +62,6 @@ The old generic three-platform layout and character-select portraits are no long
 ## Remaining work for this screen
 
 - Enemy sprites/AI, combat hit detection, knockback, dynamic score/health HUD values, and screen-specific audio.
-- Exact animation cadence and collision/depth bounds beyond the controlled captures.
+- Exact collision/depth bounds beyond the controlled captures, fixed-point movement/depth steering during jumps, stop/start transition poses, and early-jump/landing pose validation (including any required atlas additions).
 - The transition from this fixed first screen to the next screen; later screens have not been started.
 - Separate 2P gameplay verification and the live GMS F5 import/test.
