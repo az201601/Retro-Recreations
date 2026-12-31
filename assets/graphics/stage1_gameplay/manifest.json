@@ -1,0 +1,141 @@
+{
+  "screen": {
+    "width": 256,
+    "height": 240
+  },
+  "atlas": {
+    "cell_width": 80,
+    "cell_height": 80,
+    "anchor_x": 40,
+    "anchor_y": 64,
+    "right_sprite": "spr_stage1_leo_right",
+    "left_sprite": "spr_stage1_leo_left"
+  },
+  "fire_phase_frames": 8,
+  "backgrounds": [
+    {
+      "source": "long_093",
+      "file": "bg_stage1_screen1_0.png"
+    },
+    {
+      "source": "long_101",
+      "file": "bg_stage1_screen1_1.png"
+    },
+    {
+      "source": "long_109",
+      "file": "bg_stage1_screen1_2.png"
+    }
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "name": "idle",
+      "right_source": "idle_000",
+      "left_source": "left_000",
+      "right_dx": -8,
+      "right_dy": -47,
+      "left_dx": -7,
+      "left_dy": -47
+    },
+    {
+      "index": 1,
+      "name": "walk_0",
+      "right_source": "right_001",
+      "left_source": "left_001",
+      "right_dx": -9,
+      "right_dy": -47,
+      "left_dx": -15,
+      "left_dy": -47
+    },
+    {
+      "index": 2,
+      "name": "walk_1",
+      "right_source": "right_010",
+      "left_source": "left_010",
+      "right_dx": -9,
+      "right_dy": -48,
+      "left_dx": -15,
+      "left_dy": -48
+    },
+    {
+      "index": 3,
+      "name": "walk_2",
+      "right_source": "right_019",
+      "left_source": "left_019",
+      "right_dx": -8,
+      "right_dy": -47,
+      "left_dx": -15,
+      "left_dy": -47
+    },
+    {
+      "index": 4,
+      "name": "jump_0",
+      "right_source": "jump_020",
+      "left_source": "mirror:jump_020",
+      "right_dx": -12,
+      "right_dy": -29,
+      "left_dx": -12,
+      "left_dy": -29
+    },
+    {
+      "index": 5,
+      "name": "jump_1",
+      "right_source": "jump_030",
+      "left_source": "mirror:jump_030",
+      "right_dx": -12,
+      "right_dy": -32,
+      "left_dx": -12,
+      "left_dy": -32
+    },
+    {
+      "index": 6,
+      "name": "jump_2",
+      "right_source": "jump_040",
+      "left_source": "mirror:jump_040",
+      "right_dx": -12,
+      "right_dy": -34,
+      "left_dx": -12,
+      "left_dy": -34
+    },
+    {
+      "index": 7,
+      "name": "jump_3",
+      "right_source": "jump_050",
+      "left_source": "mirror:jump_050",
+      "right_dx": -12,
+      "right_dy": -36,
+      "left_dx": -12,
+      "left_dy": -36
+    },
+    {
+      "index": 8,
+      "name": "attack_0",
+      "right_source": "attack_005",
+      "left_source": "mirror:attack_005",
+      "right_dx": -11,
+      "right_dy": -52,
+      "left_dx": -16,
+      "left_dy": -52
+    },
+    {
+      "index": 9,
+      "name": "attack_1",
+      "right_source": "attack_010",
+      "left_source": "mirror:attack_010",
+      "right_dx": -5,
+      "right_dy": -47,
+      "left_dx": -32,
+      "left_dy": -47
+    },
+    {
+      "index": 10,
+      "name": "attack_2",
+      "right_source": "attack_015",
+      "left_source": "mirror:attack_015",
+      "right_dx": 0,
+      "right_dy": -55,
+      "left_dx": -25,
+      "left_dy": -55
+    }
+  ]
+}

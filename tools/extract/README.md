@@ -37,6 +37,9 @@ Use **FCEUX** (never JSNES — its red/blue channels are swapped).
   with frame landmarks for the Scene 1 audio mix.
 - `process_stage1_audio.py` — removes the old music tail and gameplay audio,
   and writes the frame-aligned `snd_stage1_intro.wav`.
+- `process_stage1_gameplay.py` — extracts only the first 256×240 gameplay
+  screen from an instrumented canonical capture into three background/fire
+  plates and two transparent Leonardo atlases. Raw captures stay outside Git.
 
 ## Reproducing the title capture
 
@@ -132,6 +135,24 @@ The processor expects `intro_raw.wav`, `intro.log`, `baseline_raw.wav`, and
 `snd_stage1_intro.wav` aligned to intro frame 0. The output preserves the
 intro music/SFX, removes the old music prefix, and excludes gameplay audio.
 Raw WAVs and logs stay outside the Git working tree.
+
+### Reproducing the first gameplay screen
+
+The first-screen processor uses the instrumented canonical capture's
+`state.log`, numbered `*_screen.ppm`, and `*_render.bin` files. It does not
+need the intro captures:
+
+```bash
+python3 process_stage1_gameplay.py /tmp/scene1_canonical \
+  ../../assets/graphics/stage1_gameplay
+```
+
+The output directory must already contain `palette_nes.txt` (the committed
+palette reference). The processor writes three 256×240 background plates,
+right/left 880×80 Leonardo atlases, and `manifest.json`. It rejects missing or
+mismatched sprite pixels and background plates whose HUD/room differs from the
+first-screen reference. The capture itself requires the temporary render-probe
+instrumentation; raw captures are not committed.
 
 Notes:
 

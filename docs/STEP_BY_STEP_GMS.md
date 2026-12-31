@@ -412,41 +412,40 @@ are a separate milestone. `Esc`/`Backspace` returns to the title for testing.
 
 ---
 
-# Milestone 4 — Scene 1 movement prototype (standalone test room)
+# Milestone 4 — Scene 1 first 256×240 gameplay screen
 
-This is a separate, deliberately small movement prototype. It is **not** an
-automatic continuation of the intro and does not include combat, enemies, a
-HUD, stage audio, or an intro-to-gameplay transition. This prototype does not
-edit the intro or character-select transition code; the earlier intro
-compatibility fix remains a separate workspace change.
+This milestone replaces the old generic platform prototype with assets and
+controls for **one fixed first gameplay screen**. It does not start the next
+screen, implement scrolling, or connect the intro to gameplay automatically.
+The original-ROM measurements and remaining limitations are recorded in
+`docs/SCENE1_ORIGINAL_VERIFICATION.md`.
 
-**Original-ROM verification:** a FCEUX comparison against the supplied ROM
-found that the original is a side-scrolling beat-’em-up with a HUD, depth
-movement, `A` jump, and `B` attack. The prototype's platform layout and controls
-do not match; it is a generic movement test, not an original-accurate
-recreation. See `docs/SCENE1_ORIGINAL_VERIFICATION.md` for the measurements and
-remaining 2P/GMS validation work.
+## 22. Import the first-screen graphics
 
-## 17. Reuse the character-select portraits
+Import these files from `assets/graphics/stage1_gameplay/`:
 
-The prototype uses the four colored portraits already imported for character
-select; no new artwork is required:
-
-| Turtle | Sprite name | Source file |
+| Sprite name | File | Import settings |
 |---|---|---|
-| Leonardo | `spr_char_select_leo` | `assets/graphics/char_select/spr_char_select_leo.png` |
-| Michelangelo | `spr_char_select_mikey` | `assets/graphics/char_select/spr_char_select_mikey.png` |
-| Donatello | `spr_char_select_donnie` | `assets/graphics/char_select/spr_char_select_donnie.png` |
-| Raphael | `spr_char_select_raph` | `assets/graphics/char_select/spr_char_select_raph.png` |
+| `bg_stage1_screen1_0` | `bg_stage1_screen1_0.png` | one 256×240 image; origin `(0,0)`; Transparent unticked |
+| `bg_stage1_screen1_1` | `bg_stage1_screen1_1.png` | one 256×240 image; origin `(0,0)`; Transparent unticked |
+| `bg_stage1_screen1_2` | `bg_stage1_screen1_2.png` | one 256×240 image; origin `(0,0)`; Transparent unticked |
+| `spr_stage1_leo_right` | `spr_stage1_leo_right.png` | one 880×80 transparent image; origin `(0,0)`; interpolation off |
+| `spr_stage1_leo_left` | `spr_stage1_leo_left.png` | one 880×80 transparent image; origin `(0,0)`; interpolation off |
 
-Keep their origin at `(0,0)` and Transparent enabled, as in Milestone 2. The
-player Draw event scales each 64×64 portrait to a 24×24 prototype player box.
+Import each atlas as **one image**, not as 11 automatically sliced sub-images.
+The Draw event samples eleven 80×80 cells explicitly. The anchor within each
+cell is `(40,64)`. `manifest.json` records the source frames and measured
+offsets; `palette_nes.txt` is extraction reference data, not a GMS resource.
 
-## 18. Create the two prototype objects
+The three background plates have identical HUD and room pixels through y=189.
+Only the foreground fire changes. Each plate is displayed for eight frames,
+for a 24-frame fire cycle.
+
+## 23. Create the first-screen objects
 
 ### `obj_stage1_player`
 
-Create an object with **no sprite** and paste these events:
+Create an object with **no sprite** and paste:
 
 | Event in GMS | Paste contents of |
 |---|---|
@@ -464,12 +463,11 @@ Create a second object with **no sprite** and paste:
 | **Step** | `gms/stage1/obj_stage1_test_Step.gml` |
 | **Draw** | `gms/stage1/obj_stage1_test_Draw.gml` |
 
-The test controller creates both players itself. **Do not place
+The test controller creates both player instances itself. **Do not place
 `obj_stage1_player` instances manually in the test room.** Its Create event
-also initializes the test mode, turtle selections, and platform layout before
-creating them.
+also initializes the fixed-screen bounds and fire timer.
 
-## 19. Create the standalone test room
+## 24. Create the standalone first-screen room
 
 1. **Rooms → Create Room** and name it **`rm_stage1_test`**.
 2. Set **Width = 256**, **Height = 240**, **Speed = 60**, and use a black
@@ -483,49 +481,49 @@ creating them.
 
 `Esc` or `Backspace` in the test room returns to `rm_title` for testing.
 
-## 20. Prototype controls
+## 25. First-screen controls
 
 | Input | Action |
 |---|---|
-| P1: arrow keys | Move left/right |
-| P1: `Z` or `X` | Jump |
-| P2: `A` / `D` | Move left/right |
-| P2: `W` or `S` | Jump |
-| `F1` | Toggle 1P/2P and reset both players |
-| `F2` | Reset both players |
-| `F3` | Cycle P1's turtle selection and reset |
-| `F4` | Cycle P2's turtle selection and reset |
+| P1: arrow keys | Move left/right and through the depth plane |
+| P1: `Z` | Jump (NES A semantics) |
+| P1: `X` | Attack (NES B semantics) |
+| P2: `A` / `D`, `W` / `S` | Move left/right and through the depth plane |
+| P2: `Q` / `E` | Jump / attack |
+| `F1` | Toggle 1P/2P test mode |
+| `F2` | Reset both player anchors |
 | `Esc` / `Backspace` | Return to `rm_title` |
 
-The standalone test room starts in 1P mode with Leonardo for P1. P2 starts as
-Michelangelo when 2P is enabled with `F1`; entering the room resets these test
-defaults rather than inheriting character-select choices. The platforms are
-one-way: jump up through them and land on their top surfaces.
+Up/down is depth movement, not another jump control. The attack is a separate
+non-jumping action. The current artwork contains Leonardo only; the second
+player instance is a test-mode scaffold, not a completed second-character
+selection system.
 
-## 21. Test
+## 26. Test
 
-- Run `rm_stage1_test` by itself and verify that the P1 portrait appears.
-- Move and jump with both control sets; confirm that P2 is absent in 1P mode
-  and that `F1` makes the second portrait appear and enables simultaneous 2P.
-- Test `F2`, `F3`, and `F4`, including selection wrapping and player reset.
-- Jump onto each platform and walk off it; verify one-way landing and room
-  bounds.
-- Use `Esc`/`Backspace` to return to the title, then restore the normal room
-  order and run the existing title → character select → intro flow.
-- Confirm that the intro timing/audio and the user-owned character-select
-  transition were not changed by this prototype.
+- Run `rm_stage1_test` by itself and verify that the first screen is exactly
+  256×240 and that the HUD, walls, floor, and fire are visible.
+- Confirm the three fire plates cycle without changing the HUD or room.
+- Move left/right and through the depth plane; verify that up/down does not
+  trigger a jump.
+- Press `Z` for P1 (or `Q` for P2) and verify the jump arc and landing.
+- Press `X` for P1 (or `E` for P2) and verify the three attack poses without a
+  jump.
+- Test `F1`, `F2`, and `Esc`/`Backspace`.
+- Confirm that the intro timing/audio and the existing title and
+  character-select flow were not changed.
 
-**Validation status:** static source checks, a separate frame-by-frame physics
-model, and original-ROM reference captures have been performed. The ROM
-comparison found the layout/control mismatch described above; this is not an
-accuracy pass. A live GameMaker Studio 1.4.1760 F5 test still needs to be
-performed by importing these events into the GMS project.
+**Validation status:** the extraction processor passed its selected source
+pixel checks, and static asset/GML checks passed. A live GameMaker Studio
+1.4.1760 F5 test is still required. Enemy AI, combat hit detection, dynamic
+HUD values, screen audio, scrolling, and later screens remain separate work.
 
-## Checklist (Milestone 4)
+## Checklist (Milestone 4 — first screen only)
 
-- [ ] Reuse the four existing colored character-select portrait sprites
-- [ ] `obj_stage1_player` Create / Step / Draw events pasted, with no sprite
-- [ ] `obj_stage1_test` Create / Step / Draw events pasted, with no sprite
+- [ ] Three 256×240 background plates imported with origin `(0,0)`
+- [ ] Two 880×80 Leonardo atlases imported as single transparent images
+- [ ] `obj_stage1_player` Create / Step / Draw events pasted
+- [ ] `obj_stage1_test` Create / Step / Draw events pasted
 - [ ] `rm_stage1_test` is 256×240 at 60 Hz and contains only the test controller
-- [ ] F5 standalone test covers 1P, 2P, movement, jumping, platforms, reset, and selections
-- [ ] No automatic intro transition, combat, enemies, HUD, or stage audio added
+- [ ] F5 covers depth movement, jump, attack, fire animation, reset, and exit
+- [ ] No later-screen, scrolling, enemy-AI, or automatic-intro work is claimed

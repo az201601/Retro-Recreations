@@ -1,31 +1,48 @@
 /// obj_stage1_player - Draw Event
 
-var spr;
-var marker_color;
+var frame;
+var sheet;
 
 if (!active) {
     exit;
 }
 
-if (turtle_index == 0) {
-    spr = spr_char_select_leo;
-} else if (turtle_index == 1) {
-    spr = spr_char_select_mikey;
-} else if (turtle_index == 2) {
-    spr = spr_char_select_donnie;
-} else {
-    spr = spr_char_select_raph;
+// Atlas frame indices:
+// 0 idle, 1-3 walk, 4-7 jump, 8-10 attack.
+frame = 0;
+if (action == 1) {
+    if (jump_timer <= 12) {
+        frame = 4;
+    } else if (jump_timer <= 25) {
+        frame = 5;
+    } else if (jump_timer <= 39) {
+        frame = 6;
+    } else {
+        frame = 7;
+    }
+} else if (action == 2) {
+    if (attack_timer < 4) {
+        frame = 0;
+    } else if (attack_timer < 7) {
+        frame = 8;
+    } else if (attack_timer < 11) {
+        frame = 9;
+    } else {
+        frame = 10;
+    }
+} else if (walk_timer > 0) {
+    frame = 1 + ((walk_timer div 4) mod 3);
 }
 
-// Existing 64x64 portraits are scaled to the prototype's 24x24 player box.
-draw_sprite_ext(spr, 0, x, y, 0.375, 0.375, 0, c_white, 1);
-
-if (player_index == 1) {
-    marker_color = make_color_rgb(252, 252, 0);
+if (facing < 0) {
+    sheet = spr_stage1_leo_left;
 } else {
-    marker_color = make_color_rgb(0, 252, 252);
+    sheet = spr_stage1_leo_right;
 }
-draw_set_color(marker_color);
-draw_rectangle(x + 2, y + 22, x + 21, y + 24, true);
-draw_set_color(c_white);
-draw_text(x + 4, y - 10, "P" + string(player_index));
+
+// Both atlases are one 880x80 transparent image imported as a single sprite.
+// Sampling the cell explicitly avoids depending on GMS sub-image settings.
+draw_sprite_part(sheet, 0,
+                 frame * atlas_cell_width, 0,
+                 atlas_cell_width, atlas_cell_height,
+                 x - atlas_anchor_x, y - atlas_anchor_y);

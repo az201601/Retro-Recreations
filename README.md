@@ -20,7 +20,7 @@ tools/extract/               FCEUX Lua capture scripts + Python post-processing
 gms/title/                   GML event code for obj_title (GMS 1.4)
 gms/char_select/             GML event code for obj_char_select (GMS 1.4)
 gms/stage_intro/             Scene 1 intro GML and the original placeholder
-gms/stage1/                  Standalone Scene 1 movement-prototype GML
+gms/stage1/                  Standalone first-screen Scene 1 gameplay GML
 docs/STEP_BY_STEP_GMS.md     Transfer guide for GMS 1.4.1760
 docs/EXTRACTION_NOTES.md   ROM, palette, boot timeline, coordinate map
 ```

@@ -54,6 +54,15 @@ fi
 
 # Fix legacy GCC comparison warning and add emu.quit() helper to finalize WAVs
 sed -i 's/while(fgets(linebuf,2048,fp)>0)/while(fgets(linebuf,2048,fp)!=NULL)/' fceux/src/cheat.cpp
+# SDL2's SDL_GetVersion takes a pointer to a caller-owned struct.  The old
+# SDL1 code passes an uninitialized pointer here and crashes on --help.
+python3 - <<'PYFIX'
+p = 'fceux/src/drivers/sdl/sdl.cpp'
+s = open(p).read()
+s = s.replace('''#if SDL_VERSION_ATLEAST(2, 0, 0)\n\tSDL_version* v; \n\tSDL_GetVersion(v);\n#else\n\tconst SDL_version* v = SDL_Linked_Version();\n#endif\n\tprintf("Linked with SDL version %d.%d.%d\\n", v->major, v->minor, v->patch);''',
+              '''#if SDL_VERSION_ATLEAST(2, 0, 0)\n\tSDL_version v;\n\tSDL_GetVersion(&v);\n\tprintf("Linked with SDL version %d.%d.%d\\n", v.major, v.minor, v.patch);\n#else\n\tconst SDL_version* v = SDL_Linked_Version();\n\tprintf("Linked with SDL version %d.%d.%d\\n", v->major, v->minor, v->patch);\n#endif''', 1)
+open(p, 'w').write(s)
+PYFIX
 python3 - <<'PY'
 p = 'fceux/src/lua-engine.cpp'
 s = open(p, 'rb').read().decode('latin1')
