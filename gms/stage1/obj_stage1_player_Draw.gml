@@ -2,6 +2,7 @@
 
 var frame;
 var sheet;
+var walk_phase;
 
 if (!active) {
     exit;
@@ -31,7 +32,23 @@ if (action == 1) {
         frame = 10;
     }
 } else if (walk_timer > 0) {
-    frame = 1 + ((walk_timer div 4) mod 3);
+    // In the controlled continuous-walk capture, the visible pose is one
+    // frame behind the RAM update. The first moving frame is idle; the
+    // following eight-frame holds are
+    // walk_0, walk_1, walk_2, walk_1, then repeat. This is a four-phase
+    // cycle, not a three-pose repeat.
+    if (walk_timer == 1) {
+        frame = 0;
+    } else {
+        walk_phase = ((walk_timer - 2) div 8) mod 4;
+        if (walk_phase == 0) {
+            frame = 1;
+        } else if (walk_phase == 2) {
+            frame = 3;
+        } else {
+            frame = 2;
+        }
+    }
 }
 
 if (facing < 0) {
