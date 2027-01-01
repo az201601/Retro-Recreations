@@ -31,6 +31,9 @@ if (keyboard_check_pressed(vk_f1) || keyboard_check_pressed(vk_f2)) {
         action = 0;
         jump_timer = 0;
         attack_timer = 0;
+        special_timer = 0;
+        kick_timer = 0;
+        kick_direction = 1;
         walk_timer = 0;
         animation_timer = 0;
         if (player_index == 1) {

@@ -431,11 +431,16 @@ Import these files from `assets/graphics/stage1_gameplay/`:
 | `bg_stage1_screen1_2` | `bg_stage1_screen1_2.png` | one 256×240 image; origin `(0,0)`; Transparent unticked |
 | `spr_stage1_leo_right` | `spr_stage1_leo_right.png` | one 880×80 transparent image; origin `(0,0)`; interpolation off |
 | `spr_stage1_leo_left` | `spr_stage1_leo_left.png` | one 880×80 transparent image; origin `(0,0)`; interpolation off |
+| `spr_stage1_leo_moves_right` | `spr_stage1_leo_moves_right.png` | one 768×80 transparent image; origin `(0,0)`; interpolation off |
+| `spr_stage1_leo_moves_left` | `spr_stage1_leo_moves_left.png` | one 768×80 transparent image; origin `(0,0)`; interpolation off |
 
-Import each atlas as **one image**, not as 11 automatically sliced sub-images.
-The Draw event samples eleven 80×80 cells explicitly. The anchor within each
-cell is `(40,64)`. `manifest.json` records the source frames and measured
-offsets; `palette_nes.txt` is extraction reference data, not a GMS resource.
+Import each original atlas as **one image**, not as 11 automatically sliced
+sub-images. Import each moves atlas as one 768×80 image, not as six sliced
+sub-images. The Draw event samples eleven 80×80 original cells and six 128×80
+moves cells explicitly. Their anchors are `(40,64)` and `(64,64)`, respectively.
+`manifest.json` records the original source frames and measured offsets;
+`moves_manifest.json` records the special/kick source frames and offsets.
+`palette_nes.txt` is extraction reference data, not a GMS resource.
 
 The three background plates have identical HUD and room pixels through y=189.
 Only the foreground fire changes. Each plate is displayed for eight frames,
@@ -487,17 +492,22 @@ also initializes the fixed-screen bounds and fire timer.
 |---|---|
 | P1: arrow keys | Move left/right and through the depth plane |
 | P1: `Z` | Jump (NES A semantics) |
-| P1: `X` | Attack (NES B semantics) |
+| P1: `X` | Normal ground attack (NES B semantics) |
+| P1: `Z + X` together | Special attack; near-simultaneous presses in either order are accepted during the combo window |
+| P1: `Z`, then `X` + direction while airborne | Delayed jump kick; left/right selects its direction |
 | P2: `A` / `D`, `W` / `S` | Move left/right and through the depth plane |
-| P2: `Q` / `E` | Jump / attack |
+| P2: `Q` / `E` | Jump / normal attack |
+| P2: `Q + E` together | Special attack |
+| P2: `Q`, then `E` + direction while airborne | Delayed jump kick |
 | `F1` | Toggle 1P/2P test mode |
 | `F2` | Reset both player anchors |
 | `Esc` / `Backspace` | Return to `rm_title` |
 
-Up/down is depth movement, not another jump control. The attack is a separate
-non-jumping action. The current artwork contains Leonardo only; the second
-player instance is a test-mode scaffold, not a completed second-character
-selection system.
+Up/down is depth movement, not another jump control. The normal attack is a
+separate non-jumping action. A later airborne B press without a direction also
+retains the original delayed-kick path. The current artwork contains Leonardo
+only; the second player instance is a test-mode scaffold, not a completed
+second-character selection system.
 
 ## 26. Test
 
@@ -507,8 +517,13 @@ selection system.
 - Move left/right and through the depth plane; verify that up/down does not
   trigger a jump.
 - Press `Z` for P1 (or `Q` for P2) and verify the jump arc and landing.
-- Press `X` for P1 (or `E` for P2) and verify the three attack poses without a
-  jump.
+- Press `X` for P1 (or `E` for P2) and verify the three normal-attack poses
+  without a jump.
+- Press `Z + X` together (or `Q + E`) and verify that the special starts rather
+  than a jump or normal attack. Repeat with the buttons pressed one frame
+  apart in either order.
+- Jump, then press `X` + left/right after the combo window and verify the
+  delayed kick and its direction.
 - Test `F1`, `F2`, and `Esc`/`Backspace`.
 - Confirm that the intro timing/audio and the existing title and
   character-select flow were not changed.
@@ -522,8 +537,9 @@ HUD values, screen audio, scrolling, and later screens remain separate work.
 
 - [ ] Three 256×240 background plates imported with origin `(0,0)`
 - [ ] Two 880×80 Leonardo atlases imported as single transparent images
+- [ ] Two 768×80 special/kick atlases imported as single transparent images
 - [ ] `obj_stage1_player` Create / Step / Draw events pasted
 - [ ] `obj_stage1_test` Create / Step / Draw events pasted
 - [ ] `rm_stage1_test` is 256×240 at 60 Hz and contains only the test controller
-- [ ] F5 covers depth movement, jump, attack, fire animation, reset, and exit
+- [ ] F5 covers depth movement, jump, normal attack, simultaneous special, delayed jump kick, fire animation, reset, and exit
 - [ ] No later-screen, scrolling, enemy-AI, or automatic-intro work is claimed

@@ -32,10 +32,13 @@
 | `assets/graphics/stage1_gameplay/bg_stage1_screen1_0.png` … `_2.png` | Three clean 256×240 background/HUD/fire plates |
 | `assets/graphics/stage1_gameplay/spr_stage1_leo_right.png` | Right-facing Leonardo atlas: 11 cells, each 80×80 |
 | `assets/graphics/stage1_gameplay/spr_stage1_leo_left.png` | Left-facing Leonardo atlas with the same cell layout |
-| `assets/graphics/stage1_gameplay/manifest.json` | Cell anchor, source frames, offsets, and background provenance |
+| `assets/graphics/stage1_gameplay/spr_stage1_leo_moves_right.png` | Right-facing special/kick atlas: six 128×80 cells |
+| `assets/graphics/stage1_gameplay/spr_stage1_leo_moves_left.png` | Left-facing special/kick atlas with the same cell layout |
+| `assets/graphics/stage1_gameplay/manifest.json` | Original cell anchor, source frames, offsets, and background provenance |
+| `assets/graphics/stage1_gameplay/moves_manifest.json` | Special/kick cell anchor, source frames, and offsets |
 | `assets/graphics/stage1_gameplay/palette_nes.txt` | The 64-entry FCEUX palette used by the extractor |
 
-The atlas anchor is `(40,64)` in each 80×80 cell. Frame order is idle, three walk poses, four jump poses, and three attack poses. Left jump/attack cells are horizontal mirrors of the validated right-facing source sprites; left idle/walk cells come from the corresponding left-facing captures.
+The original atlas anchor is `(40,64)` in each 80×80 cell. Frame order is idle, three walk poses, four jump poses, and three attack poses. The separate moves atlas uses 128×80 cells with anchor `(64,64)`: special ready, raised, extended, recovery, kick ready, and jump kick. Left moves cells are horizontal mirrors of the validated right-facing sources; left idle/walk cells come from the corresponding left-facing captures.
 
 ## Controls in the standalone GML test room
 
@@ -43,21 +46,27 @@ The atlas anchor is `(40,64)` in each 80×80 cell. Frame order is idle, three wa
 |---|---|
 | P1: arrow keys | Move left/right and through the depth plane |
 | P1: `Z` | Jump (NES A semantics) |
-| P1: `X` | Attack (NES B semantics) |
+| P1: `X` | Normal ground attack (NES B semantics) |
+| P1: `Z + X` together | Special attack; near-simultaneous presses in either order are accepted during the combo window |
+| P1: `Z`, then `X` + direction while airborne | Delayed jump kick; left/right selects its direction |
 | P2: `A`/`D`, `W`/`S` | Move left/right and through the depth plane |
-| P2: `Q` / `E` | Jump / attack |
+| P2: `Q` / `E` | Jump / normal attack |
+| P2: `Q + E` together | Special attack |
+| P2: `Q`, then `E` + direction while airborne | Delayed jump kick |
 | `F1` | Toggle the standalone 1P/2P test mode |
 | `F2` | Reset both player anchors |
 | `Esc` / `Backspace` | Return to `rm_title` |
+
+The special combo window is intentionally more forgiving than the ROM's narrow early window: either button order is accepted through delay 12, while delay 13 and later remains on the jump-kick path. Exact same-frame ground A+B is handled as the special in this GML test room.
 
 The old generic three-platform layout and character-select portraits are no longer used by these events.
 
 ## Validation performed
 
 - The gameplay processor completed with all selected source-frame checks passing: no missing sprite pixels, no mismatched reconstructed sprite pixels, and no unexplained pixels inside the checked sprite rectangles.
-- All three exported backgrounds are 256×240; both atlases are 880×80 RGBA images with 11 transparent-padded cells.
-- Static delimiter and asset-dimension checks passed, and `git diff --check` passed.
-- These are source/asset checks, **not** a GameMaker Studio runtime test. The GMS 1.4.1760 F5 test remains pending.
+- All three exported backgrounds are 256×240. The original right/left atlases remain 880×80 RGBA images with 11 transparent-padded cells; the separate right/left moves atlases are 768×80 RGBA images with six transparent-padded cells.
+- Static GML delimiter, asset-dimension, original-atlas preservation, moves-cell, combo-timing-model, and `git diff --check` checks passed.
+- These are source/asset and timing-model checks, **not** a GameMaker Studio runtime test. The GMS 1.4.1760 F5 test remains pending.
 
 ## Remaining work for this screen
 
