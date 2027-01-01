@@ -48,14 +48,14 @@ with (p2) {
     facing = -1;
 }
 
-// The enemy is created by the test controller, just like the players. Keep
-// the first player as the prototype AI target; no manual room instances are
-// required.
-global.stage1_enemy_target = p1;
+// The enemy is created by the test controller, just like the players. Its
+// Create event initializes the global target to noone, so assign P1 only
+// after instance_create has finished. No manual room instances are required.
 with (obj_stage1_enemy) {
     instance_destroy();
 }
 enemy = instance_create(176, 176, obj_stage1_enemy);
+global.stage1_enemy_target = p1;
 with (enemy) {
     active = true;
     facing = -1;
