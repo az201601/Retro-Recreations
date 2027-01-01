@@ -1,0 +1,118 @@
+{
+  "cell_width": 128,
+  "cell_height": 80,
+  "anchor_x": 64,
+  "anchor_y": 64,
+  "right_sprite": "spr_stage1_leo_moves_right",
+  "left_sprite": "spr_stage1_leo_moves_left",
+  "frames": [
+    {
+      "index": 0,
+      "name": "special_ready",
+      "right_source": "tmnt2_art_special_filter_001",
+      "left_source": "mirror:tmnt2_art_special_filter_001",
+      "right_dx": -9,
+      "right_dy": -43,
+      "left_dx": -12,
+      "left_dy": -43,
+      "box": [
+        119,
+        122,
+        140,
+        168
+      ],
+      "state_x": 128,
+      "state_y": 165
+    },
+    {
+      "index": 1,
+      "name": "special_raised",
+      "right_source": "tmnt2_art_special_filter_002",
+      "left_source": "mirror:tmnt2_art_special_filter_002",
+      "right_dx": -14,
+      "right_dy": -52,
+      "left_dx": -16,
+      "left_dy": -52,
+      "box": [
+        114,
+        110,
+        144,
+        166
+      ],
+      "state_x": 128,
+      "state_y": 162
+    },
+    {
+      "index": 2,
+      "name": "special_extended",
+      "right_source": "tmnt2_art_special_filter_009",
+      "left_source": "mirror:tmnt2_art_special_filter_009",
+      "right_dx": 2,
+      "right_dy": -37,
+      "left_dx": -46,
+      "left_dy": -37,
+      "box": [
+        130,
+        111,
+        174,
+        154
+      ],
+      "state_x": 128,
+      "state_y": 148
+    },
+    {
+      "index": 3,
+      "name": "special_recovery",
+      "right_source": "tmnt2_art_special_filter_016",
+      "left_source": "mirror:tmnt2_art_special_filter_016",
+      "right_dx": -3,
+      "right_dy": -44,
+      "left_dx": -25,
+      "left_dy": -44,
+      "box": [
+        125,
+        103,
+        153,
+        147
+      ],
+      "state_x": 128,
+      "state_y": 147
+    },
+    {
+      "index": 4,
+      "name": "jump_kick_ready",
+      "right_source": "tmnt2_art_kick_filter_013",
+      "left_source": "mirror:tmnt2_art_kick_filter_013",
+      "right_dx": -15,
+      "right_dy": -25,
+      "left_dx": -9,
+      "left_dy": -25,
+      "box": [
+        116,
+        79,
+        140,
+        100
+      ],
+      "state_x": 131,
+      "state_y": 104
+    },
+    {
+      "index": 5,
+      "name": "jump_kick",
+      "right_source": "tmnt2_art_kick_filter_014",
+      "left_source": "mirror:tmnt2_art_kick_filter_014",
+      "right_dx": -19,
+      "right_dy": -40,
+      "left_dx": -21,
+      "left_dy": -40,
+      "box": [
+        115,
+        65,
+        155,
+        108
+      ],
+      "state_x": 134,
+      "state_y": 105
+    }
+  ]
+}

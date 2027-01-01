@@ -3,15 +3,46 @@
 var frame;
 var sheet;
 var walk_phase;
+var cell_width;
+var anchor_x;
+var anchor_y;
 
 if (!active) {
     exit;
 }
 
-// Atlas frame indices:
-// 0 idle, 1-3 walk, 4-7 jump, 8-10 attack.
+// Original atlas frame indices:
+// 0 idle, 1-3 walk, 4-7 jump, 8-10 normal attack.
+// Moves atlas: 0 special ready, 1 special raised, 2 special extended,
+// 3 special recovery, 4 kick ready, 5 jump kick.
 frame = 0;
-if (action == 1) {
+cell_width = atlas_cell_width;
+anchor_x = atlas_anchor_x;
+anchor_y = atlas_anchor_y;
+
+if (action == 3) {
+    cell_width = moves_atlas_cell_width;
+    anchor_x = moves_atlas_anchor_x;
+    anchor_y = moves_atlas_anchor_y;
+    if (special_timer == 0) {
+        frame = 0;
+    } else if (special_timer <= 7) {
+        frame = 1;
+    } else if (special_timer <= 14) {
+        frame = 2;
+    } else {
+        frame = 3;
+    }
+} else if (action == 4) {
+    cell_width = moves_atlas_cell_width;
+    anchor_x = moves_atlas_anchor_x;
+    anchor_y = moves_atlas_anchor_y;
+    if (kick_timer == 0) {
+        frame = 4;
+    } else {
+        frame = 5;
+    }
+} else if (action == 1) {
     if (jump_timer <= 12) {
         frame = 4;
     } else if (jump_timer <= 25) {
@@ -51,15 +82,23 @@ if (action == 1) {
     }
 }
 
-if (facing < 0) {
-    sheet = spr_stage1_leo_left;
+if (action == 3 || action == 4) {
+    if (facing < 0) {
+        sheet = spr_stage1_leo_moves_left;
+    } else {
+        sheet = spr_stage1_leo_moves_right;
+    }
 } else {
-    sheet = spr_stage1_leo_right;
+    if (facing < 0) {
+        sheet = spr_stage1_leo_left;
+    } else {
+        sheet = spr_stage1_leo_right;
+    }
 }
 
-// Both atlases are one 880x80 transparent image imported as a single sprite.
-// Sampling the cell explicitly avoids depending on GMS sub-image settings.
+// Sample the appropriate atlas explicitly. The original cells retain their
+// 80x80 size and (40,64) anchor; moves cells use 128x80 and (64,64).
 draw_sprite_part(sheet, 0,
-                 frame * atlas_cell_width, 0,
-                 atlas_cell_width, atlas_cell_height,
-                 x - atlas_anchor_x, y - atlas_anchor_y);
+                 frame * cell_width, 0,
+                 cell_width, atlas_cell_height,
+                 x - anchor_x, y - anchor_y);

@@ -154,6 +154,11 @@ mismatched sprite pixels and background plates whose HUD/room differs from the
 first-screen reference. The capture itself requires the temporary render-probe
 instrumentation; raw captures are not committed.
 
+The separate 768×80 special/kick atlases come from the filtered special and
+jump-kick probes. Their six source frames and measured offsets are recorded in
+`moves_manifest.json`; they are not additional cells produced by the canonical
+eleven-frame processor.
+
 Notes:
 
 - If your FCEUX build does not have the `emu.quit()` helper, replace the last
