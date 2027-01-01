@@ -1,7 +1,0 @@
-FCEUX default NES palette - colors used on title screen
-#000000
-#FCFCFC
-#D82800
-#4CDC48
-#24188C
-#009400
