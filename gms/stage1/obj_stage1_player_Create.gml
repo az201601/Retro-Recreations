@@ -15,8 +15,26 @@ jump_y = y;
 jump_velocity = 0;
 
 // action: 0 = ground/idle/walk, 1 = jump, 2 = normal ground attack,
-// 3 = A+B special, 4 = delayed jump kick.
+// 3 = A+B special, 4 = delayed jump kick, 5 = hurt, 6 = knockback.
 action = 0;
+
+// Combat prototype. The ROM object-0 HP is 0x3C and its damage accumulator
+// adds the attack record's low-nibble damage. The hit window and knockback
+// arc below are standalone approximations, not a claim of ROM-exact physics.
+hp = 60;
+max_hp = 60;
+damage_accumulator = 0;
+pending_damage = 0;
+pending_damage_direction = 1;
+hurt_timer = 0;
+knockback_timer = 0;
+knockback_duration = 46;
+knockback_direction = 1;
+knockback_velocity_x = 0;
+knockback_velocity_y = 0;
+knockback_gravity = 0.25;
+knockback_landed = false;
+
 animation_timer = 0;
 walk_timer = 0;
 jump_timer = 0;

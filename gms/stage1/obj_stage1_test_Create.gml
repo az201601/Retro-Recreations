@@ -25,6 +25,7 @@ global.stage1_depth_max = 190;
 
 p1 = noone;
 p2 = noone;
+enemy = noone;
 with (obj_stage1_player) {
     instance_destroy();
 }
@@ -45,4 +46,18 @@ with (p2) {
     turtle_index = 1;
     active = false;
     facing = -1;
+}
+
+// The enemy is created by the test controller, just like the players. Keep
+// the first player as the prototype AI target; no manual room instances are
+// required.
+global.stage1_enemy_target = p1;
+with (obj_stage1_enemy) {
+    instance_destroy();
+}
+enemy = instance_create(176, 176, obj_stage1_enemy);
+with (enemy) {
+    active = true;
+    facing = -1;
+    ground_y = y;
 }

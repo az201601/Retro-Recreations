@@ -25,6 +25,31 @@
 - The same capture confirms the existing attack timing: four idle frames, three `attack_0` frames, four `attack_1` frames, seven `attack_2` frames, then idle on frame 19 after the press. No attack timing change was needed.
 - The early jump-preparation sequence and landing transition do not yet have a validated pose mapping in the current atlas. The later jump ball poses are present, but the current jump Draw mapping remains provisional; do not treat those later pose checks as full jump validation.
 
+## ROM combat trace used by the prototype
+
+The following observations come from the instrumented FCEUX run of the supplied
+ROM. They are source analysis, not a GameMaker runtime validation.
+
+- Object 0's HP is at `$568` and starts at `$3C` (60). The soldier attack record
+  at `$E32C` contains `00 18 F0 18 0E 01 41 08`; byte 6 is `$41`. The routine at
+  `$EBA1` uses its low nibble as damage (`1`) and its high nibble as reaction
+  (`4`). A sampled hit changes HP from `$3B` to `$3A` and sets reaction `$57A=4`.
+- `$EC0D–$EC13` adds that damage (`$0E`) to the per-object accumulator at
+  `$0091,Y`. This is a **damage accumulator, not a hit counter**. In the capture,
+  six 1-damage hits bring it to `6`; the hit at global frame `1844` then resets
+  it to `0` and selects the knockback response. The earlier frame-`1628` hit is
+  a normal-hit observation only and must not be generalized to every `$E32C`
+  hit.
+- Reaction `4` dispatches through `$8A74/$8A85`, `$CC98`, and `$8B4F`. The
+  attacker-state dispatch at `$85` selects `$8B61` for state `0`, `$8CA0` for
+  state `1`, and `$8CA9` for state `2`. The sixth-damage setup sets state `2`;
+  the following frame enters `$8CA9` and integrates the fixed-point motion at
+  `$8D3F`. The observed positions then change over multiple frames, unlike the
+  sampled ordinary hit.
+- `$0448` is an animation-delay counter, not a knockback field. The capture's
+  fixed-point fields and collision-dependent reversal are not fully decoded;
+  the GML arc is intentionally an approximation.
+
 ## Exported first-screen assets
 
 | Asset | Contents |
@@ -36,9 +61,15 @@
 | `assets/graphics/stage1_gameplay/spr_stage1_leo_moves_left.png` | Left-facing special/kick atlas with the same cell layout |
 | `assets/graphics/stage1_gameplay/manifest.json` | Original cell anchor, source frames, offsets, and background provenance |
 | `assets/graphics/stage1_gameplay/moves_manifest.json` | Special/kick cell anchor, source frames, and offsets |
+| `assets/graphics/stage1_gameplay/spr_stage1_enemy_right.png` … `spr_stage1_enemy_left.png` | Two directional soldier atlases, twelve 80×80 cells each |
+| `assets/graphics/stage1_gameplay/enemy_manifest.json` | Enemy source frames, part ownership, anchors, and pixel-validation totals |
+| `assets/graphics/stage1_gameplay/spr_stage1_leo_states_left.png` | Left-facing hold/hit state composites: three 80×80 cells (`hold_0`, `hold_1`, `hit`) |
+| `assets/graphics/stage1_gameplay/player_states_manifest.json` | Object-0 writer provenance, part records, anchors, and pixel-validation totals |
 | `assets/graphics/stage1_gameplay/palette_nes.txt` | The 64-entry FCEUX palette used by the extractor |
 
 The original atlas anchor is `(40,64)` in each 80×80 cell. Frame order is idle, three walk poses, four jump poses, and three attack poses. The separate moves atlas uses 128×80 cells with anchor `(64,64)`: special ready, raised, extended, recovery, kick ready, and jump kick. Left moves cells are horizontal mirrors of the validated right-facing sources; left idle/walk cells come from the corresponding left-facing captures.
+
+The separate state sheet uses the same `(40,64)` anchor and contains only left-facing sources. Its three frames have **1,640 / 1,640 opaque pixels screen-verified**, with zero occluded and zero unverified pixels. Object-0 writer records, rather than fixed OAM slots, establish ownership; overlapping parts are composited by per-line fetch order. The sampled state-`81` frame reuses the hit image, so no distinct knockback pose or right-facing state capture is claimed. The standalone player prototype uses these left-facing cells for hurt/knockback when facing left; right-facing hurt falls back to the original atlas. The sheet establishes artwork provenance, not the ROM's combat rules.
 
 ## Controls in the standalone GML test room
 
@@ -70,7 +101,7 @@ The old generic three-platform layout and character-select portraits are no long
 
 ## Remaining work for this screen
 
-- Enemy sprites/AI, combat hit detection, knockback, dynamic score/health HUD values, and screen-specific audio.
+- Full enemy AI, complete combat hit detection, ROM-exact knockback, dynamic score/health HUD values, and screen-specific audio. A directional enemy atlas, a simplified standalone enemy prototype, and an approximate player hurt/knockback response are now included; see `docs/STAGE1_ENEMY.md`.
 - Exact collision/depth bounds beyond the controlled captures, fixed-point movement/depth steering during jumps, stop/start transition poses, and early-jump/landing pose validation (including any required atlas additions).
 - The transition from this fixed first screen to the next screen; later screens have not been started.
 - Separate 2P gameplay verification and the live GMS F5 import/test.

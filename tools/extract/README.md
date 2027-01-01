@@ -40,6 +40,16 @@ Use **FCEUX** (never JSNES — its red/blue channels are swapped).
 - `process_stage1_gameplay.py` — extracts only the first 256×240 gameplay
   screen from an instrumented canonical capture into three background/fire
   plates and two transparent Leonardo atlases. Raw captures stay outside Git.
+- The directional soldier atlases use a separate object-7 trace/alignment
+  probe. Their source frames, part ownership, anchors, and validation totals
+  are recorded in `assets/graphics/stage1_gameplay/enemy_manifest.json`; the
+  temporary probe and raw captures are not committed. See
+  `docs/STAGE1_ENEMY.md`.
+- The separate left-facing hold/hit state sheet uses an object-0 bank-guarded
+  writer/alignment probe. Its source frames, part records, anchor, and
+  validation totals are recorded in
+  `assets/graphics/stage1_gameplay/player_states_manifest.json`; the temporary
+  probe and raw captures are not committed.
 
 ## Reproducing the title capture
 

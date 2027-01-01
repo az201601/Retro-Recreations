@@ -6,6 +6,7 @@ var walk_phase;
 var cell_width;
 var anchor_x;
 var anchor_y;
+var state_art;
 
 if (!active) {
     exit;
@@ -16,6 +17,7 @@ if (!active) {
 // Moves atlas: 0 special ready, 1 special raised, 2 special extended,
 // 3 special recovery, 4 kick ready, 5 jump kick.
 frame = 0;
+state_art = false;
 cell_width = atlas_cell_width;
 anchor_x = atlas_anchor_x;
 anchor_y = atlas_anchor_y;
@@ -62,6 +64,19 @@ if (action == 3) {
     } else {
         frame = 10;
     }
+} else if (action == 5 || action == 6) {
+    // Only left-facing hold/hit sources were validated. Do not invent a
+    // right-facing state capture: right-facing hurt uses the original atlas.
+    if (facing < 0) {
+        state_art = true;
+        if (action == 6) {
+            frame = 2; // hit
+        } else if (hurt_timer <= 4) {
+            frame = 0; // hold_0
+        } else {
+            frame = 1; // hold_1
+        }
+    }
 } else if (walk_timer > 0) {
     // In the controlled continuous-walk capture, the visible pose is one
     // frame behind the RAM update. The first moving frame is idle; the
@@ -82,7 +97,9 @@ if (action == 3) {
     }
 }
 
-if (action == 3 || action == 4) {
+if (state_art) {
+    sheet = spr_stage1_leo_states_left;
+} else if (action == 3 || action == 4) {
     if (facing < 0) {
         sheet = spr_stage1_leo_moves_left;
     } else {
