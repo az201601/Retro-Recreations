@@ -433,14 +433,24 @@ Import these files from `assets/graphics/stage1_gameplay/`:
 | `spr_stage1_leo_left` | `spr_stage1_leo_left.png` | one 880×80 transparent image; origin `(0,0)`; interpolation off |
 | `spr_stage1_leo_moves_right` | `spr_stage1_leo_moves_right.png` | one 768×80 transparent image; origin `(0,0)`; interpolation off |
 | `spr_stage1_leo_moves_left` | `spr_stage1_leo_moves_left.png` | one 768×80 transparent image; origin `(0,0)`; interpolation off |
+| `spr_stage1_enemy_right` | `spr_stage1_enemy_right.png` | one 960×80 transparent image; origin `(0,0)`; interpolation off |
+| `spr_stage1_enemy_left` | `spr_stage1_enemy_left.png` | one 960×80 transparent image; origin `(0,0)`; interpolation off |
+| `spr_stage1_leo_states_left` | `spr_stage1_leo_states_left.png` | one 240×80 transparent image; origin `(0,0)`; interpolation off |
 
 Import each original atlas as **one image**, not as 11 automatically sliced
 sub-images. Import each moves atlas as one 768×80 image, not as six sliced
 sub-images. The Draw event samples eleven 80×80 original cells and six 128×80
 moves cells explicitly. Their anchors are `(40,64)` and `(64,64)`, respectively.
+The enemy Draw event samples twelve 80×80 cells with anchor `(40,63)`.
 `manifest.json` records the original source frames and measured offsets;
-`moves_manifest.json` records the special/kick source frames and offsets.
-`palette_nes.txt` is extraction reference data, not a GMS resource.
+`moves_manifest.json` records the special/kick source frames and offsets;
+`enemy_manifest.json` records both directional enemy sets, source frames,
+part ownership, anchors, and pixel-validation totals. `player_states_manifest.json`
+records the three left-facing hold/hit cells and their pixel validation. The
+state sheet is sampled as three 80×80 cells with anchor `(40,64)` for the
+left-facing player hurt/knockback response; right-facing hurt uses the original
+atlas because no right-facing state capture is claimed. `palette_nes.txt` is
+extraction reference data, not a GMS resource.
 
 The three background plates have identical HUD and room pixels through y=189.
 Only the foreground fire changes. Each plate is displayed for eight frames,
@@ -458,6 +468,23 @@ Create an object with **no sprite** and paste:
 | **Step** | `gms/stage1/obj_stage1_player_Step.gml` |
 | **Draw** | `gms/stage1/obj_stage1_player_Draw.gml` |
 
+### `obj_stage1_enemy`
+
+Create an object with **no sprite** and paste:
+
+| Event in GMS | Paste contents of |
+|---|---|
+| **Create** | `gms/stage1/obj_stage1_enemy_Create.gml` |
+| **Step** | `gms/stage1/obj_stage1_enemy_Step.gml` |
+| **Draw** | `gms/stage1/obj_stage1_enemy_Draw.gml` |
+
+This is the standalone soldier prototype: directional walk/jump/attack art,
+four HP, a short player-hit check, hurt knockback, and the traced death stages.
+Its chase/attack behavior and both hit checks are intentionally simplified. The
+enemy queues one damage point for the player in a standalone hit window; the
+player has an approximate hurt/knockback response. It does not implement the
+ROM's complete AI, collision rules, or exact recovery physics.
+
 ### `obj_stage1_test`
 
 Create a second object with **no sprite** and paste:
@@ -468,9 +495,10 @@ Create a second object with **no sprite** and paste:
 | **Step** | `gms/stage1/obj_stage1_test_Step.gml` |
 | **Draw** | `gms/stage1/obj_stage1_test_Draw.gml` |
 
-The test controller creates both player instances itself. **Do not place
-`obj_stage1_player` instances manually in the test room.** Its Create event
-also initializes the fixed-screen bounds and fire timer.
+The test controller creates both player instances and one enemy instance
+itself. **Do not place `obj_stage1_player` or `obj_stage1_enemy` instances
+manually in the test room.** Its Create event also initializes the fixed-screen
+bounds, fire timer, and enemy AI target.
 
 ## 24. Create the standalone first-screen room
 
@@ -500,14 +528,17 @@ also initializes the fixed-screen bounds and fire timer.
 | P2: `Q + E` together | Special attack |
 | P2: `Q`, then `E` + direction while airborne | Delayed jump kick |
 | `F1` | Toggle 1P/2P test mode |
-| `F2` | Reset both player anchors |
+| `F2` | Reset both player anchors and the enemy |
+| `F3` | Toggle the prototype enemy on/off |
 | `Esc` / `Backspace` | Return to `rm_title` |
 
 Up/down is depth movement, not another jump control. The normal attack is a
 separate non-jumping action. A later airborne B press without a direction also
-retains the original delayed-kick path. The current artwork contains Leonardo
-only; the second player instance is a test-mode scaffold, not a completed
-second-character selection system.
+retains the original delayed-kick path. The second player instance is a
+test-mode scaffold, not a completed second-character selection system. The
+enemy prototype can be hit by P1's normal attack; its own attack now queues one
+point of player damage. Six accumulated damage points trigger the approximate
+knockback response; `F2` restores HP, the accumulator, and both state machines.
 
 ## 26. Test
 
@@ -524,22 +555,32 @@ second-character selection system.
   apart in either order.
 - Jump, then press `X` + left/right after the combo window and verify the
   delayed kick and its direction.
-- Test `F1`, `F2`, and `Esc`/`Backspace`.
+- Test `F1`, `F2`, `F3`, and `Esc`/`Backspace`.
+- Move P1 next to the enemy and press `X`; verify one hurt response per attack,
+  four hits to death, the hurt pose, and all four death stages. Press `F2` to
+  restore the enemy.
+- Confirm that the enemy's own attack plays its poses and queues one point of
+  player damage, that the player shows the hurt response, and that six accumulated
+  damage points trigger knockback and reset the accumulator.
 - Confirm that the intro timing/audio and the existing title and
   character-select flow were not changed.
 
-**Validation status:** the extraction processor passed its selected source
-pixel checks, and static asset/GML checks passed. A live GameMaker Studio
-1.4.1760 F5 test is still required. Enemy AI, combat hit detection, dynamic
-HUD values, screen audio, scrolling, and later screens remain separate work.
+**Validation status:** the gameplay and enemy extraction checks passed their
+selected source pixel checks, and static asset/GML checks passed. A live
+GameMaker Studio 1.4.1760 F5 test is still required. Full ROM
+enemy AI, complete combat/collision behavior, exact player recovery/knockback,
+dynamic HUD values, screen audio, scrolling, and later screens remain separate
+work.
 
 ## Checklist (Milestone 4 — first screen only)
 
 - [ ] Three 256×240 background plates imported with origin `(0,0)`
 - [ ] Two 880×80 Leonardo atlases imported as single transparent images
 - [ ] Two 768×80 special/kick atlases imported as single transparent images
+- [ ] Two 960×80 enemy atlases imported as single transparent images
 - [ ] `obj_stage1_player` Create / Step / Draw events pasted
+- [ ] `obj_stage1_enemy` Create / Step / Draw events pasted
 - [ ] `obj_stage1_test` Create / Step / Draw events pasted
 - [ ] `rm_stage1_test` is 256×240 at 60 Hz and contains only the test controller
-- [ ] F5 covers depth movement, jump, normal attack, simultaneous special, delayed jump kick, fire animation, reset, and exit
-- [ ] No later-screen, scrolling, enemy-AI, or automatic-intro work is claimed
+- [ ] F5 covers depth movement, jump, normal attack, simultaneous special, delayed jump kick, fire animation, enemy/player hurt and knockback, reset, and exit
+- [ ] No later-screen, scrolling, full-ROM enemy-AI, or automatic-intro work is claimed

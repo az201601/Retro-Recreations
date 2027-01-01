@@ -39,9 +39,15 @@ docs/EXTRACTION_NOTES.md   ROM, palette, boot timeline, coordinate map
 - [ ] Scene 1 movement prototype — standalone generic test-room scaffold and
       transfer guide added; original-ROM comparison found layout/control
       mismatches, so accuracy revision and GMS F5 validation are still pending
+- [ ] Scene 1 enemy prototype — directional soldier atlases and a simplified
+      standalone hurt/death test object added; full ROM AI/combat and GMS F5
+      validation are still pending
+- [ ] Scene 1 combat prototype — player HP, queued enemy damage, hurt/knockback
+      states, and left-facing state artwork added; exact ROM collision/recovery
+      physics and GMS F5 validation are still pending
 - [ ] Full gameplay, enemies, HUD, audio/music
 
 See `docs/STEP_BY_STEP_GMS.md` for the title, character-select, Scene 1 intro,
-and standalone movement-prototype transfer instructions. The original-ROM
-comparison and its limitations are recorded in
-`docs/SCENE1_ORIGINAL_VERIFICATION.md`.
+and standalone gameplay transfer instructions. The original-ROM comparison and
+its limitations are recorded in `docs/SCENE1_ORIGINAL_VERIFICATION.md`; enemy
+asset validation and prototype limits are recorded in `docs/STAGE1_ENEMY.md`.
