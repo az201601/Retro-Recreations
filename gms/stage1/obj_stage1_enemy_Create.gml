@@ -4,9 +4,10 @@ depth = 0;
 active = true;
 facing = -1;
 
-if (!variable_global_exists("stage1_enemy_target")) {
-    global.stage1_enemy_target = noone;
-}
+// GMS 1.4 has no global-variable existence function. The test controller
+// assigns P1 immediately after creating the enemy; noone is the standalone
+// default and is safe for instance_exists() in the Step event.
+global.stage1_enemy_target = noone;
 
 // x/y are the ROM object anchor, not a collision rectangle. The test room
 // places the instance at (176,176); these defaults make the object usable on
